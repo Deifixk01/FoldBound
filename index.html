@@ -216,6 +216,8 @@ button:disabled{cursor:default}
 #saveimport{font-size:16px}
 .ti{position:relative;display:block;line-height:0}
 .ti .badge{position:absolute;top:-5px;right:-13px;line-height:16px}
+.card.mod::after{background:linear-gradient(225deg,var(--paper) 50%,var(--red) 50%)}
+.tag.cmt{background:#fbe3de;color:#a3261a;align-self:flex-start;margin:2px 0}
 .badge{background:var(--red);color:#fff;border-radius:8px;padding:0 5px;font-size:11px;margin-left:2px}
 .title-art.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .seg2{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -767,6 +769,48 @@ const ACHIEVEMENTS = [
   { id: 'allfour', name: 'Full Menagerie', desc: 'Win a battle with all four heroes.', reward: { gold: 150 } },
 ];
 
+// ================= FOLDBOUND — CARD-SHAPING TALENTS =================
+// cmod keys: up (starts upgraded), cost (+/-), add {value: +n}, innate (in opening hand), retain (stays in hand), noExhaust, copies (+n extra copies)
+const CM = (id, name, row, card, mod, desc, req) => Object.assign(T(id, name, row, 1, { cmod: { [card]: mod } }, () => desc), { cm: card, req });
+const CARD_TALENTS = {
+  knight: [
+    [CM('kb8', 'Steel Folds', 1, 'k_guard', { up: true }, 'Every Fold Guard starts upgraded'),
+     CM('kb9', 'Living Wall', 2, 'k_wall', { cost: -1, innate: true }, 'Paper Wall costs 1 less and is always in your opening hand', 'kb6')],
+    [CM('kv8', 'Quick Bash', 1, 'k_bash', { cost: -1 }, 'Shield Bash costs 1 less'),
+     CM('kv9', 'Twin Oaths', 2, 'k_oath', { add: { hits: 1 } }, 'Oathblade strikes 3 times', 'kv6')],
+    [CM('ko8', 'Guarded Bash', 1, 'k_bash', { add: { block: 6 } }, 'Shield Bash also gains 6 Block'),
+     CM('ko9', 'Field Dressing', 2, 'k_mend', { innate: true, noExhaust: true }, 'Mend Seams is in your opening hand and no longer Exhausts', 'ko6')],
+  ],
+  fox: [
+    [CM('fm8', 'Fletching', 1, 'f_arrow', { add: { dmg: 2 } }, 'Arrows deal +2 base damage'),
+     CM('fm9', 'Rain of Arrows', 2, 'f_volley', { cost: -1, innate: true }, 'Volley costs 0 and is always in your opening hand', 'fm6')],
+    [CM('ff8', 'Deep Rend', 1, 'f_rend', { cost: -1, add: { bleed: 2 } }, 'Rend costs 0 and applies +2 Bleed'),
+     CM('ff9', 'Patient Kill', 2, 'f_rupture', { innate: true, retain: true }, 'Rupture is in your opening hand and stays in hand until played', 'ff6')],
+    [CM('ft8', 'Light Step', 1, 'f_dodge', { add: { draw: 1 } }, 'Sidestep also draws a card'),
+     CM('ft9', 'Bundle of Darts', 2, 'f_darts', { innate: true, add: { n: 2 } }, 'Paper Darts adds 2 more Darts and is in your opening hand', 'ft6')],
+  ],
+  crane: [
+    [CM('cf8', 'Quick Folding', 1, 'c_crane', { up: true, innate: true }, 'Fold Crane starts upgraded (costs 0) and is in your opening hand'),
+     CM('cf9', 'Great Flock', 2, 'c_flock', { cost: -1, add: { crane: 1 } }, 'Flock costs 1 less and folds 1 more Crane', 'cf6')],
+    [CM('ce8', 'Ember Ink', 1, 'c_bolt', { add: { ember: 2 } }, 'Ink Bolts also apply 2 Ember'),
+     CM('ce9', 'Lantern Festival', 2, 'c_lantern', { cost: -1, innate: true }, 'Paper Lantern costs 0 and is always in your opening hand', 'ce6'),
+     CM('ce10', 'Twin Lanterns', 3, 'c_lantern', { copies: 1, up: true }, 'Start with a second Paper Lantern, and both start upgraded', 'ce9')],
+    [CM('cs8', 'Still Ward', 1, 'c_ward', { add: { block: 3 } }, 'Fold Ward gains +3 base Block'),
+     CM('cs9', 'Deep Meditation', 2, 'c_med', { innate: true, add: { draw: 1 } }, 'Meditate draws 1 more card and is in your opening hand', 'cs6')],
+  ],
+  tiger: [
+    [CM('ts8', 'Serrated Claws', 1, 't_claw', { add: { bleed: 1 } }, 'Claw also applies 1 Bleed'),
+     CM('ts9', 'Savage Maul', 2, 't_maul', { add: { hits: 1 } }, 'Maul strikes 3 times', 'ts6')],
+    [CM('tf8', 'Reckless Rush', 1, 't_rush', { cost: -1 }, 'Blood Rush costs 0'),
+     CM('tf9', 'Primal Unleash', 2, 't_unleash', { innate: true, retain: true }, 'Unleash is in your opening hand and stays in hand until played', 'tf6')],
+    [CM('tk8', 'Low Crouch', 1, 't_hunker', { add: { fury: 1 } }, 'Hunker also grants 1 Fury'),
+     CM('tk9', 'Shadow Stalk', 2, 't_stalk', { innate: true, add: { draw: 1 } }, 'Stalk also draws a card and is in your opening hand', 'tk6')],
+  ],
+};
+for (const cls in CARD_TALENTS) CARD_TALENTS[cls].forEach((list, ti) => list.forEach(t => TALENTS[cls][ti].talents.push(t)));
+// text added to a card when a talent gives it something it did not have
+const ADD_TEXT = { ember: 'Apply {ember} Ember.', bleed: 'Apply {bleed} Bleed.', block: 'Gain {block} Block.', draw: 'Draw {draw} card.', fury: 'Gain {fury} Fury.', torn: 'Apply {torn} Torn.', crane: 'Fold {crane} Crane.' };
+
 // ================= FOLDBOUND — ORIGAMI ART =================
 // Each sprite is a list of [shade, points] facets on a 100×100 grid.
 // shades: 0 light, 1 base, 2 dark, 3 darker, 4 accent, 5 paper white, 6 ink, 7 steel
@@ -976,7 +1020,8 @@ function migrate(p) {
 
 function heroMods(p, cls) {
   const h = p.heroes[cls], m = { flags: {} };
-  const add = (eff, r = 1) => { for (const k in eff) { if (k === 'flag') m.flags[eff.flag] = true; else if (k === 'card') (m.cards = m.cards || []).push(eff.card); else m[k] = (m[k] || 0) + eff[k] * r; } };
+  m.cmods = {};
+  const add = (eff, r = 1) => { for (const k in eff) { if (k === 'flag') m.flags[eff.flag] = true; else if (k === 'card') (m.cards = m.cards || []).push(eff.card); else if (k === 'cmod') mergeCmods(m.cmods, eff.cmod); else m[k] = (m[k] || 0) + eff[k] * r; } };
   for (const tree of TALENTS[cls]) for (const t of tree.talents) { const r = h.talents[t.id] || 0; if (r) add(t.eff, r); }
   for (const s of SLOTS) { const it = h.equip[s]; if (!it) continue; for (const a of it.affixes) if (!STAT_KEYS.includes(a.k)) add({ [a.k]: a.v }); if (it.leg !== undefined) add(LEGENDARIES[it.leg].eff); }
   m.gl = {};
@@ -1030,6 +1075,7 @@ function treePoints(p, cls, ti) { const h = p.heroes[cls]; return TALENTS[cls][t
 function canLearn(p, cls, ti, t) {
   const h = p.heroes[cls];
   if ((h.talents[t.id] || 0) >= t.max) return 'Maxed';
+  if (t.req && !h.talents[t.req]) { const rq = TALENTS[cls][ti].talents.find(x => x.id === t.req); return `Requires ${rq ? rq.name : 'another talent'}`; }
   if (talentPoints(p, cls).free <= 0) return 'No points';
   if (treePoints(p, cls, ti) < ROW_GATE[t.row]) return `Needs ${ROW_GATE[t.row]} points in ${TALENTS[cls][ti].name}`;
   return null;
@@ -1202,7 +1248,7 @@ function startRun(p, di, tier, daily) {
   } else map = genMap();
   const { P, m } = snapshot(p, cls, relics);
   const deckIds = CLASSES[cls].deck.concat(m.cards || []);
-  const run = { cls, d: di, tier: tier || 0, lvl, map, pos: null, path: [], deck: deckIds.map(id => ({ uid: p.uid++, id, up: false })), hp: P.maxHp, P, m, screen: 'map', combat: null, pending: null,
+  const run = { cls, d: di, tier: tier || 0, lvl, map, pos: null, path: [], deck: buildDeck(p, deckIds, m), hp: P.maxHp, P, m, screen: 'map', combat: null, pending: null,
     relics, potions: [], daily: daily ? daily.mod : null, dailyDate: daily ? daily.date : null,
     log: { gold: 0, xp: 0, levels: 0, items: [], gems: [], crease: 0, starfold: 0, fights: 0, relics: [] }, removeCost: 75 };
   p.run = run;
@@ -1255,7 +1301,9 @@ function startCombat(p, kind) {
   const lvl = run.lvl + (kind === 'boss' ? 1 : Math.floor(row / 3));
   const enemies = keys.map(k => makeEnemy(p, k, lvl));
   const m = run.m, P = run.P;
-  const c = { kind, lvl, enemies, draw: shuffle(run.deck.map(x => ({ ...x }))), hand: [], discard: [], exhaust: [], energy: 0, turn: 0,
+  let pile = shuffle(run.deck.map(x => ({ ...x })));
+  pile = pile.filter(x => !(x.mod && x.mod.innate)).concat(pile.filter(x => x.mod && x.mod.innate)); // innate cards on top
+  const c = { kind, lvl, enemies, draw: pile, hand: [], discard: [], exhaust: [], energy: 0, turn: 0,
     block: Math.round((m.startBlock || 0) * statScale(P.def)), might: m.startMight || 0, focus: m.startFocus || 0, thorns: m.thorns || 0,
     torn: m.startTorn || 0, crumpled: 0, soggy: 0, fresh: {}, cranes: Math.min(4 + (m.craneMax || 0), m.startCranes || 0), combo: 0,
     pw: { bulwark: false, barbed: !!m.flags.barbedAll, cuts: 0, kitsune: 0, lantern: 0, thousand: 0, bloodlust: 0, hide: 0, apex: 0, berserk: 0, fortress: 0 }, cheatUsed: false, over: null,
@@ -1276,8 +1324,30 @@ function startCombat(p, kind) {
 
 const living = c => c.enemies.filter(e => !e.dead);
 const cardDef = ci => CARDS[ci.id];
-const cardVals = ci => Object.assign({}, CARDS[ci.id].v, ci.up ? CARDS[ci.id].up : {});
-const cardCostBase = ci => (ci.up && CARDS[ci.id].upCost !== undefined) ? CARDS[ci.id].upCost : CARDS[ci.id].cost;
+const cardVals = ci => { const v = Object.assign({}, CARDS[ci.id].v, ci.up ? CARDS[ci.id].up : {}); if (ci.mod && ci.mod.add) for (const k in ci.mod.add) v[k] = (v[k] || 0) + ci.mod.add[k]; return v; };
+const cardCostBase = ci => Math.max(0, ((ci.up && CARDS[ci.id].upCost !== undefined) ? CARDS[ci.id].upCost : CARDS[ci.id].cost) + ((ci.mod && ci.mod.cost) || 0));
+const cardExhausts = ci => !!CARDS[ci.id].exhaust && !(ci.mod && ci.mod.noExhaust);
+function mergeCmods(into, src) {
+  for (const id in src) {
+    const a = into[id] = into[id] || {}, b = src[id];
+    for (const k in b) {
+      if (k === 'add') { a.add = a.add || {}; for (const x in b.add) a.add[x] = (a.add[x] || 0) + b.add[x]; }
+      else if (k === 'cost' || k === 'copies') a[k] = (a[k] || 0) + b[k];
+      else a[k] = a[k] || b[k];
+    }
+  }
+}
+function mkCard(p, id, m) {
+  const mod = m && m.cmods && m.cmods[id];
+  const ci = { uid: p.uid++, id, up: !!(mod && mod.up) };
+  if (mod) ci.mod = { add: mod.add, cost: mod.cost, innate: mod.innate, retain: mod.retain, noExhaust: mod.noExhaust };
+  return ci;
+}
+function buildDeck(p, ids, m) {
+  const out = ids.map(id => mkCard(p, id, m));
+  for (const id in (m.cmods || {})) { const n = m.cmods[id].copies || 0; if (n && ids.includes(id)) for (let i = 0; i < n; i++) out.push(mkCard(p, id, m)); }
+  return out;
+}
 function cardTags(ci) {
   const d = cardDef(ci), v = d.v, t = [d.type];
   if (v.bleed || d.sp === 'rupture' || d.sp === 'hemo') t.push('bleed');
@@ -1385,7 +1455,14 @@ function cardText(run, ci) {
   const d = cardDef(ci), v = cardVals(ci);
   const kind = d.type === 'spell' ? 'spell' : 'attack';
   const m = run ? run.m : { flags: {} };
-  return d.text.replace(/\{(\w+)\}/g, (_, k) => {
+  let text = d.text;
+  if (ci.mod) {
+    if (ci.mod.add) for (const k in ci.mod.add) if (d.v[k] === undefined && (!ci.up || !d.up || d.up[k] === undefined) && ADD_TEXT[k]) text += ' ' + ADD_TEXT[k];
+    if (ci.mod.noExhaust) text = text.replace(/ ?Exhaust\./, '');
+    if (ci.mod.innate) text += ' Innate.';
+    if (ci.mod.retain) text += ' Retain.';
+  }
+  return text.replace(/\{(\w+)\}/g, (_, k) => {
     if (!run) return v[k];
     if (k === 'dmg' || k === 'dmgAll') return cardHitDamage(run, v[k], kind, null);
     if (k === 'block') return Math.round(v.block * statScale(run.P.def) * (1 + (m.blockPct || 0) / 100) * (d.type === 'skill' ? 1 + gv(m, 'fortify') / 100 : 1) * (run.daily === 'fortress' ? 1.3 : 1));
@@ -1513,7 +1590,7 @@ function playCard(p, hi, targetUid) {
   c.combo++; c.cardsThisTurn++;
   noteBest(p, 'cards', c.cardsThisTurn); noteBest(p, 'cranes', c.cranes);
   if (c.pw.cuts) for (const e of living(c)) hurtEnemy(p, e, Math.round(c.pw.cuts * statScale(run.P.atk)), ev, 'cuts');
-  if (d.type === 'power') {} else if (d.exhaust) c.exhaust.push(ci); else c.discard.push(ci);
+  if (d.type === 'power') {} else if (cardExhausts(ci)) c.exhaust.push(ci); else c.discard.push(ci);
   checkEnd(p, ev);
   return ev;
 }
@@ -1606,7 +1683,7 @@ function endTurn(p) {
   if (c.pw.fortress && c.block > 0) { const dmg = Math.round(c.block * 0.5 * c.pw.fortress); for (const e of living(c)) hurtEnemy(p, e, dmg, g0, 'fortress'); }
   if (c.pw.kitsune) { const L = living(c); if (L.length) { const e = pick(L); g0.push({ t: 'spirit', uid: e.uid }); hurtEnemy(p, e, Math.round(c.pw.kitsune * heroHitMul(run, 'atk', e)), g0, 'spirit'); } }
   if (m.flags.hail && c.cardsThisTurn >= 5) for (const e of living(c)) hurtEnemy(p, e, Math.round(8 * heroHitMul(run, 'atk', e)), g0, 'hail');
-  c.discard.push(...c.hand); c.hand = [];
+  c.discard.push(...c.hand.filter(x => !(x.mod && x.mod.retain))); c.hand = c.hand.filter(x => x.mod && x.mod.retain);
   checkEnd(p, g0);
   groups.push(g0);
   if (c.over) return groups;
@@ -1710,7 +1787,7 @@ function winCombat(p) {
   run.combat = null; run.screen = 'reward'; run.pending = R;
   return R;
 }
-function takeCard(p, id) { const run = p.run; if (id) run.deck.push({ uid: p.uid++, id, up: false }); run.pending.cardTaken = true; }
+function takeCard(p, id) { const run = p.run; if (id) run.deck.push(mkCard(p, id, run.m)); run.pending.cardTaken = true; }
 function finishReward(p) { const run = p.run; if (run.pending.final) { run.screen = 'end'; run.pending = { kind: 'end', win: true }; } else { run.screen = 'map'; run.pending = null; } }
 
 function giveTreasure(p) {
@@ -1772,7 +1849,7 @@ function shopBuy(p, what, idx) {
   if (!item || item.sold || p.gold < item.price) return false;
   if (what === 'pot' && run.potions.length >= potSlots(run)) return false;
   p.gold -= item.price; item.sold = true;
-  if (what === 'card') run.deck.push({ uid: p.uid++, id: item.id, up: false });
+  if (what === 'card') run.deck.push(mkCard(p, item.id, run.m));
   if (what === 'gem') { p.pouch.push(item.id); run.log.gems.push(item.id); }
   if (what === 'heal') run.hp = Math.min(run.P.maxHp, run.hp + Math.round(run.P.maxHp * 0.3));
   if (what === 'remove') run.removeCost += 25;
@@ -1789,7 +1866,7 @@ function eventChoose(p, i) {
   if (k === 'shrine') { if (i === 0) { run.hp = Math.max(1, run.hp - Math.round(run.P.maxHp * 0.15)); const g = pick(Object.keys(GEMS)); p.pouch.push(g); run.log.gems.push(g); msg = `The shrine gives you a ${GEMS[g].name} gem.`; } else { restHealPct(run, 0.1); msg = 'You feel lighter.'; } }
   else if (k === 'folder') { if (i === 0 && p.gold >= 40) { p.gold -= 40; const c = shuffle(run.deck.filter(x => !x.up)).slice(0, 2); c.forEach(x => x.up = true); msg = c.length ? `Upgraded ${c.map(x => CARDS[x.id].name).join(' and ')}.` : 'Nothing left to upgrade.'; } else msg = i === 0 ? 'You cannot afford it.' : 'You move on.'; }
   else if (k === 'torn') { if (i === 0) { next = 'remove'; msg = ''; } else { p.gold += 25; run.log.gold += 25; msg = 'You hold on. +25 gold.'; } }
-  else if (k === 'pool') { if (i === 0) { run.hp = Math.max(1, run.hp - Math.round(run.P.maxHp * 0.08)); const c = pick(cardPool(p, run.cls).filter(d => d.rar === 'rare')); markSeen(p, [c.id]); run.deck.push({ uid: p.uid++, id: c.id, up: false }); msg = `You pull out ${c.name}.`; } else msg = 'You move on.'; }
+  else if (k === 'pool') { if (i === 0) { run.hp = Math.max(1, run.hp - Math.round(run.P.maxHp * 0.08)); const c = pick(cardPool(p, run.cls).filter(d => d.rar === 'rare')); markSeen(p, [c.id]); run.deck.push(mkCard(p, c.id, run.m)); msg = `You pull out ${c.name}.`; } else msg = 'You move on.'; }
   if (next === 'remove') { run.screen = 'pickcard'; run.pending = { kind: 'pickcard', mode: 'remove', from: 'event' }; return; }
   run.screen = 'eventDone'; run.pending = { kind: 'eventDone', msg, title: EVENTS[k].title };
 }
@@ -1933,7 +2010,7 @@ function cardHTML(ci, o = {}) {
   const cost = o.inCombat ? cardCost(run.combat, ci, run.m) : cardCostBase(ci);
   const text = run && o.live !== false ? cardText(run, ci) : cardTextStatic(ci);
   const tl = d.type[0].toUpperCase() + d.type.slice(1) + (d.rar !== 'starter' && d.rar !== 'token' ? ' · ' + d.rar : '');
-  return `<button class="card ${ci.up ? 'up' : ''} ${o.cls || ''}" style="--tc:${TYPE_COL[d.type]};${o.style || ''}" ${o.attrs || ''}>
+  return `<button class="card ${ci.up ? 'up' : ''} ${ci.mod ? 'mod' : ''} ${o.cls || ''}" style="--tc:${TYPE_COL[d.type]};${o.style || ''}" ${o.attrs || ''}>
     <span class="cs">${cost}</span><span class="cn">${esc(d.name)}${ci.up ? '+' : ''}</span>
     <span class="ca">${cardArt(ci.id, d.type)}</span><span class="ct">${tl}</span><span class="cx">${esc(text)}</span></button>`;
 }
@@ -1981,7 +2058,7 @@ function vHub() {
 function vAdv() {
   const h = H(), st = snapshot(P, P.active), dl = dailyInfo(P);
   let s = `<div class="panel"><div class="row"><div style="width:64px;height:64px">${heroArt(P.active)}</div><div class="grow"><div class="h3">${CLASSES[P.active].name}</div>
-    <div class="sm mute">Level ${h.level} · ${st.P.maxHp} HP · deck of ${CLASSES[P.active].deck.length + (st.m.cards || []).length} · ${weaponName(h)} +${h.weapon.plus}</div>
+    <div class="sm mute">Level ${h.level} · ${st.P.maxHp} HP · deck of ${buildDeck({ uid: 0 }, CLASSES[P.active].deck.concat(st.m.cards || []), st.m).length} · ${weaponName(h)} +${h.weapon.plus}</div>
     <div class="bar xp" style="margin-top:6px"><i style="width:${h.level >= MAX_LEVEL ? 100 : h.xp / xpNeed(h.level) * 100}%"></i></div><div class="sm mute">${h.level >= MAX_LEVEL ? 'Max level' : `${h.xp} / ${xpNeed(h.level)} XP`}</div></div></div></div>`;
   s += `<div class="panel daily"><div class="row"><div class="grow"><div class="sm" style="font-weight:800;color:var(--red)">Daily Rift · ${dl.date}</div><div class="h3" style="margin:2px 0">${esc(dl.modInfo.name)}</div><div class="sm">${esc(dl.modInfo.desc)}</div>
     <div class="sm mute" style="margin-top:4px">Same map for everyone today · enemies at your level (${dl.lvl}) · reward once a day: a gem, 2 Golden Creases, 100 scraps</div></div></div>
@@ -2016,8 +2093,9 @@ function vHero() {
     <span>Attack card damage</span><b>${statScale(sn.P.atk).toFixed(2)}×</b><span>Spell, Ember & Crane damage</span><b>${statScale(sn.P.ink).toFixed(2)}×</b><span>Block from cards</span><b>${statScale(sn.P.def).toFixed(2)}×</b>
     <span>Physical damage taken</span><b>${reduce(sn.P.def).toFixed(2)}×</b><span>Ink damage taken</span><b>${reduce(sn.P.ward).toFixed(2)}×</b><span>Speed</span><b>${sn.P.spd}</b></div>
     <p class="sm mute" style="margin:8px 0 0">${STAT_HELP.spd}</p></div>`;
-  const deck = C.deck.concat(sn.m.cards || []);
-  s += `<div class="panel"><div class="h3">Starting deck</div><div class="deckgrid">${deck.map(id => cardHTML({ id, up: false }, { live: false, attrs: 'tabindex="-1"' })).join('')}</div></div>`;
+  const deck = buildDeck({ uid: 0 }, C.deck.concat(sn.m.cards || []), sn.m);
+  const nMod = deck.filter(ci => ci.mod || ci.up).length;
+  s += `<div class="panel"><div class="h3">Starting deck · ${deck.length} cards</div>${nMod ? `<p class="sm mute" style="margin:0">Cards with a red folded corner are changed by your talents.</p>` : '<p class="sm mute" style="margin:0">Talents can add cards here and change the ones you start with.</p>'}<div class="deckgrid">${deck.map(ci => cardHTML(ci, { live: false, attrs: 'tabindex="-1"' })).join('')}</div></div>`;
   return s;
 }
 
@@ -2033,7 +2111,7 @@ function vTal() {
     for (const t of ts) {
       const r = h.talents[t.id] || 0, why = canLearn(P, cls, ti, t), locked = pts < gate;
       s += `<button class="tal ${r ? 'has' : ''} ${r >= t.max ? 'max' : ''} ${row === 3 ? 'cap' : ''} ${locked ? 'locked' : ''}" data-a="learn" data-id="${t.id}"><div class="row"><b class="grow">${esc(t.name)}</b><span class="rk">${r}/${t.max}</span></div>
-        <p>${esc(t.desc(Math.max(1, r)))}</p>${r < t.max ? `<p style="color:${why ? 'var(--mute)' : 'var(--red)'};font-weight:650">${why ? esc(why) : r ? 'Tap for next rank: ' + esc(t.desc(r + 1)) : 'Tap to learn'}</p>` : ''}</button>`;
+        ${t.cm ? `<span class="tag cmt">Changes ${esc(CARDS[t.cm].name)}</span>` : ''}<p>${esc(t.desc(Math.max(1, r)))}</p>${r < t.max ? `<p style="color:${why ? 'var(--mute)' : 'var(--red)'};font-weight:650">${why ? esc(why) : r ? 'Tap for next rank: ' + esc(t.desc(r + 1)) : 'Tap to learn'}</p>` : ''}</button>`;
     }
     s += '</div>';
   }
@@ -2191,7 +2269,7 @@ function vReward() {
   if (R.potion) s += `<div class="ach unfold" ${u()}><span class="ri">${potionArt(R.potion)}</span><div class="grow"><b>Potion: ${esc(POTIONS[R.potion].name)}</b><div class="sm">${esc(POTIONS[R.potion].desc)}</div></div></div>`;
   if (R.item) s += `<div class="sm mute unfold" ${u()} style="margin-top:10px">Gear found${R.salv ? ' (satchel full — salvaged)' : ' (sent to your satchel)'}</div>` + `<div class="unfold" ${u()}>${itemHTML(R.item, 'tabindex="-1"')}</div>`;
   if (R.setItem) s += `<div class="unfold" ${u()}>${itemHTML(R.setItem, 'tabindex="-1"')}</div>`;
-  if (!R.cardTaken) s += `<div class="h3 unfold" ${u()} style="margin-top:14px">Add a card to your deck</div><div class="cardrow">${R.cards.map(id => `<div class="unfold" ${u()}>${cardHTML({ id, up: false }, { attrs: `data-a="takecard" data-id="${id}"` })}</div>`).join('')}</div><button class="btn" data-a="takecard" data-id="">Skip card</button>`;
+  if (!R.cardTaken && !R.final) s += `<div class="h3 unfold" ${u()} style="margin-top:14px">Add a card to your deck</div><div class="cardrow">${R.cards.map(id => `<div class="unfold" ${u()}>${cardHTML({ id, up: false }, { attrs: `data-a="takecard" data-id="${id}"` })}</div>`).join('')}</div><button class="btn" data-a="takecard" data-id="">Skip card</button>`;
   else s += `<button class="btn red" data-a="rewdone">${R.final ? 'Finish run' : 'Continue'}</button>`;
   return `${hud()}<div class="scr">${s}</div>`;
 }
