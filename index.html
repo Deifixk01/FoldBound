@@ -83,7 +83,7 @@ button:disabled{cursor:default}
 .stat .sb i{position:absolute;inset:0 auto 0 0;border-radius:5px}
 .up{color:var(--pine);font-weight:700}.dn{color:var(--red);font-weight:700}
 .trees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
-.trees button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:13px}
+.trees button{min-height:44px;padding:4px 8px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:13px}
 .trees button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .trow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px;position:relative}
 .trow.one{grid-template-columns:minmax(0,1fr)}
@@ -99,7 +99,7 @@ button:disabled{cursor:default}
 .item b{color:var(--c);font-size:14px}
 .item .ln{font-size:12.5px;color:var(--ink);line-height:1.35}
 .item .ln.imp{color:var(--mute)}.item .ln.leg{color:var(--red);font-weight:650}
-.slotic{width:34px;height:34px;border-radius:9px;background:var(--paper2);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:13px;flex:none;color:var(--mute)}
+.slotic{width:44px;height:44px;border-radius:11px;background:var(--paper2);display:flex;align-items:center;justify-content:center;flex:none;padding:5px}
 .gem{display:inline-flex;align-items:center;gap:6px;border-radius:12px;padding:6px 10px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:650;margin:4px 4px 0 0;min-height:40px}
 .gem i{width:12px;height:12px;transform:rotate(45deg);border-radius:2px;background:var(--gc)}
 .sock{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -214,10 +214,12 @@ button:disabled{cursor:default}
 /* expansion */
 .savebox{width:100%;min-height:96px;font:13px/1.35 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink);-webkit-user-select:text;user-select:text;resize:vertical;word-break:break-all}
 #saveimport{font-size:16px}
+.ti{position:relative;display:block;line-height:0}
+.ti .badge{position:absolute;top:-5px;right:-13px;line-height:16px}
 .badge{background:var(--red);color:#fff;border-radius:8px;padding:0 5px;font-size:11px;margin-left:2px}
 .title-art.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .seg2{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.seg2 button{min-width:48px;min-height:40px;font-weight:800;background:var(--card)}
+.seg2 button{min-width:52px;min-height:40px;padding:0 14px;text-align:center;font-weight:800;background:var(--card)}
 .seg2 button.on{background:var(--ink);color:#fff}
 .daily{border:2px solid var(--red);background:linear-gradient(135deg,#fff7f2,var(--card) 60%)}
 .setp{border-color:#2f9d6a}
@@ -240,7 +242,7 @@ button:disabled{cursor:default}
 .pot.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
 .pot.empty{border-style:dashed;background:transparent}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
-.chips button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:700}
+.chips button{min-height:36px;padding:0 12px;text-align:center;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:700}
 .chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .cmp{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 0}
 .cmp>div{display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -912,6 +914,18 @@ function weaponArt(cls, tier) {
   return `<svg class="art" viewBox="-4 -4 108 108" aria-hidden="true"><g stroke="#00000026" stroke-width=".6" stroke-linejoin="round">${WEAPON_ART[cls].map(([s, p]) => `<polygon points="${p}" fill="${S[s]}"/>`).join('')}</g></svg>`;
 }
 function craneMini() { return art('crane', '#f7f4ee', { accent: '#d8402f', shadow: 0, cls: 'mini' }); }
+
+const GEAR_ART = {
+  helm: [[3, '20,1 16,9 24,9'], [0, '7,20 20,7 33,20'], [1, '20,7 33,20 20,20'], [2, '3,20 37,20 35,25 5,25'], [1, '8,25 32,25 35,35 5,35'], [2, '20,25 32,25 35,35 20,35'], [6, '13,27 27,27 26,29 14,29']],
+  armor: [[2, '3,9 13,5 12,17 2,16'], [2, '37,9 27,5 28,17 38,16'], [0, '12,5 20,9 20,33 10,29'], [1, '20,9 28,5 30,29 20,33'], [3, '14,6 20,15 26,6 20,9'], [2, '9,29 20,33 31,29 31,37 9,37'], [3, '20,33 31,29 31,37 20,37']],
+  charm: [[3, '16,1 24,1 22,7 18,7'], [0, '10,7 20,7 20,35 10,31'], [1, '20,7 30,7 30,31 20,35'], [5, '16,16 24,16 24,24 16,24'], [4, '18,18 22,18 22,22 18,22'], [3, '18,35 22,35 21,40 19,40']],
+};
+function gearIcon(slot, rarity) {
+  const col = rarity ? RARITY[rarity].color : '#c9c2b4';
+  const S = shades(col, rarity ? '#d8402f' : '#b9b0a0');
+  if (!rarity) { S[0] = '#ece7dc'; S[1] = '#e2dccf'; S[2] = '#d6cfc0'; S[3] = '#c9c1b0'; S[6] = '#b9b0a0'; }
+  return `<svg class="art" viewBox="0 0 40 40" aria-hidden="true"><g stroke="#00000022" stroke-width=".5" stroke-linejoin="round">${GEAR_ART[slot].map(([s, p]) => `<polygon points="${p}" fill="${S[s]}"/>`).join('')}</g></svg>`;
+}
 
 // ================= FOLDBOUND — ENGINE (pure logic) =================
 let RNG = Math.random;
@@ -1928,7 +1942,7 @@ function curHTML() {
 }
 function itemHTML(it, attrs, extra) {
   const c = RARITY[it.rarity].color;
-  return `<button class="item" style="--c:${c}" ${attrs || ''}><span class="slotic">${SLOT_NAMES[it.slot][0]}</span><div class="grow"><b>${esc(it.name)}</b> <span class="tag">${RARITY[it.rarity].name} · iLvl ${it.ilvl}</span>
+  return `<button class="item" style="--c:${c}" ${attrs || ''}><span class="slotic" style="background:${c}1f">${gearIcon(it.slot, it.rarity)}</span><div class="grow"><b>${esc(it.name)}</b> <span class="tag">${RARITY[it.rarity].name} · iLvl ${it.ilvl}</span>
     ${itemLines(it).map(l => `<div class="ln ${l.imp ? 'imp' : ''} ${l.leg ? 'leg' : ''} ${l.set ? 'setl' : ''}">${esc(l.t)}</div>`).join('')}${extra || ''}</div></button>`;
 }
 const ICON = {
@@ -1961,7 +1975,7 @@ function vHub() {
     <div class="heroes">${Object.keys(CLASSES).map(c => { const h = P.heroes[c]; return `<button class="hpick ${P.active === c ? 'on' : ''}" data-a="pickhero" data-c="${c}"><span class="a">${heroArt(c)}</span><b>${CLASSES[c].short}</b><span>Lv ${h.level}</span></button>`; }).join('')}</div>
     <div style="padding:8px 14px 0">${curHTML()}</div>
     <div class="scr" id="hubscr">${body}</div>
-    <nav class="tabs">${tabs.map(([k, n]) => `<button class="${ui.tab === k ? 'on' : ''}" data-a="tab" data-t="${k}">${ICON[k]}${n}${k === 'tal' && tp > 0 ? ` <span class="badge">${tp}</span>` : ''}</button>`).join('')}</nav>`;
+    <nav class="tabs">${tabs.map(([k, n]) => `<button class="${ui.tab === k ? 'on' : ''}" data-a="tab" data-t="${k}"><span class="ti">${ICON[k]}${k === 'tal' && tp > 0 ? `<span class="badge">${tp}</span>` : ''}</span>${n}</button>`).join('')}</nav>`;
 }
 
 function vAdv() {
@@ -1978,7 +1992,7 @@ function vAdv() {
     const boss = ENEMIES[D.boss[0]];
     const lv = D.lvl + (D.rift ? 2 * (ui.riftTier - 1) : 0);
     const diff = h.level - (D.rec + (D.rift ? 2 * (ui.riftTier - 1) : 0));
-    const warn = diff < -2 ? `<span class="tag" style="background:#f6d6d2;color:#a3261a">Under-levelled</span>` : diff > 6 ? '<span class="tag">Easy · less XP</span>' : '';
+    const warn = !open ? '' : diff < -2 ? `<span class="tag" style="background:#f6d6d2;color:#a3261a">Under-levelled</span>` : diff > 6 ? '<span class="tag">Easy · less XP</span>' : '';
     s += `<div class="panel ${open ? '' : 'lock'}"><div class="dung"><div class="bg" style="background:linear-gradient(${D.bg[0]},${D.bg[1]})">${art(boss.art, boss.col)}</div>
       <div class="grow"><div class="h3" style="margin:0">${D.name} ${P.cleared[D.id] && !D.rift ? '<span class="tag" style="background:#e7f2ea;color:var(--pine)">Cleared</span>' : ''}</div>
       <div class="sm mute">Enemy level ${lv} · boss: ${boss.name}</div><div style="margin-top:4px">${warn}</div></div></div>
@@ -2031,14 +2045,14 @@ function vGear() {
   let s = `<div class="h2" style="margin:0">Equipped</div>`;
   for (const sl of SLOTS) {
     const it = h.equip[sl];
-    s += it ? itemHTML(it, `data-a="unequip" data-s="${sl}"`, '<div class="sm mute" style="margin-top:4px">Tap to unequip</div>') : `<div class="item" style="--c:var(--line)"><span class="slotic">${SLOT_NAMES[sl][0]}</span><div class="grow mute">No ${SLOT_NAMES[sl].toLowerCase()}</div></div>`;
+    s += it ? itemHTML(it, `data-a="unequip" data-s="${sl}"`, '<div class="sm mute" style="margin-top:4px">Tap to unequip</div>') : `<div class="item" style="--c:var(--line)"><span class="slotic">${gearIcon(sl, null)}</span><div class="grow mute">No ${SLOT_NAMES[sl].toLowerCase()}</div></div>`;
   }
   for (const k in sc) { const S = SETS[k], c = sc[k]; s += `<div class="panel setp"><div class="h3" style="color:#2f9d6a">${S.name} · ${c}/3</div><div class="sm ${c >= 2 ? '' : 'mute'}">${c >= 2 ? '✓' : '○'} 2 pieces: ${S.b2.text}</div><div class="sm ${c >= 3 ? '' : 'mute'}">${c >= 3 ? '✓' : '○'} 3 pieces: ${S.b3.text}</div></div>`; }
   s += `<div class="panel"><div class="h3">Support gems · ${h.gems.length}/${n} sockets</div><p class="sm mute" style="margin:0">Like linked sockets: each gem changes every card with its tag. Socketed gems gain XP from every win (up to level 5). Feed spare copies for a big boost.</p>
     <div class="sock">${Array.from({ length: n }, (_, i) => { const g = h.gems[i]; return g ? gemChip(g, `data-a="unsock" data-g="${g}"`, ' ✕') : `<span class="s"></span>`; }).join('')}</div>
     ${h.gems.map(g => { const pr = gemProgress(P, g); return `<div class="gemrow"><div class="sm"><b>${GEMS[g].name}</b> · ${GEMS[g].tag} · Lv ${pr.l}: ${esc(gemText(P, g))}</div>${pr.max ? '<div class="sm mute">Max level</div>' : `<div class="bar xp" style="height:6px;margin-top:3px"><i style="width:${pr.x / pr.need * 100}%"></i></div><div class="sm mute" style="font-size:11px">${pr.x}/${pr.need} XP · next: ${esc(gemText(P, g, pr.l + 1))}</div>`}</div>`; }).join('')}
     <div class="h3" style="margin-top:12px">Gem pouch</div>${P.pouch.length ? [...new Set(P.pouch)].map(g => { const cnt = P.pouch.filter(x => x === g).length; return `<div class="row" style="flex-wrap:wrap">${gemChip(g, `data-a="sock" data-g="${g}"`, cnt > 1 ? ' ×' + cnt : '')}${canFeed(P, g) ? `<button class="ib" data-a="feed" data-g="${g}">Feed spare · +12 XP</button>` : ''}</div>`; }).join('') + '<p class="sm mute" style="margin:6px 0 0">Tap a gem to socket it.</p>' : '<p class="sm mute" style="margin:0">No gems yet. Elites, bosses, shops and shrines drop them.</p>'}</div>`;
-  s += `<div class="row" style="margin-top:16px"><div class="h2 grow" style="margin:0">Satchel · ${P.inv.length}/40</div><button class="ib" data-a="salvall">Salvage common & magic</button></div>`;
+  s += `<div class="row" style="margin-top:16px"><div class="h2 grow" style="margin:0;white-space:nowrap">Satchel <span class="sm mute">${P.inv.length}/40</span></div><button class="ib" data-a="salvall">Salvage common & magic</button></div>`;
   if (!P.inv.length) s += '<p class="mute sm">Empty. Elites, bosses and treasure drop gear.</p>';
   for (const it of P.inv) {
     const open = ui.item === it.uid, cur = h.equip[it.slot];
