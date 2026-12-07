@@ -1,7 +1,7 @@
 // Foldbound offline support.
 // The page itself is fetched fresh whenever you're online (so updates show up right away);
 // the saved copy is only used when there's no connection.
-const CACHE = 'foldbound-v5';
+const CACHE = 'foldbound-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

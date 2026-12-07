@@ -63,7 +63,9 @@ button:disabled{cursor:default}
 </style>
 <style>
 /* hub */
-.heroes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 10px}
+.heroes{display:flex;gap:6px;padding:2px 10px 4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+.heroes::-webkit-scrollbar{display:none}
+.heroes .hpick{flex:0 0 78px;scroll-snap-align:start}
 .hpick{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .hpick .a{width:46px;height:46px}
 .hpick.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
@@ -218,6 +220,13 @@ button:disabled{cursor:default}
 .ti .badge{position:absolute;top:-5px;right:-13px;line-height:16px}
 .card.mod::after{background:linear-gradient(225deg,var(--paper) 50%,var(--red) 50%)}
 .tag.cmt{background:#fbe3de;color:#a3261a;align-self:flex-start;margin:2px 0}
+.title-art.eight{grid-template-columns:repeat(4,minmax(0,1fr));height:auto;row-gap:4px}
+.title-art.eight .art{height:min(18vh,110px)}
+.sts .st{flex:none}
+.st.seal{background:#fbe3de;color:#a3261a;border:1px dashed #d8402f}
+.st.cut{background:#e9e6f2;color:#3a3550}
+.st.folded{background:#dfe6f4;color:#2c4a8a;border:1px solid #2c4a8a;font-size:11px;font-weight:750}
+.intent.redir{border-color:#7a5ab0;color:#7a5ab0;background:#f1ecfa}
 .badge{background:var(--red);color:#fff;border-radius:8px;padding:0 5px;font-size:11px;margin-left:2px}
 .title-art.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .seg2{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -811,6 +820,280 @@ for (const cls in CARD_TALENTS) CARD_TALENTS[cls].forEach((list, ti) => list.for
 // text added to a card when a talent gives it something it did not have
 const ADD_TEXT = { ember: 'Apply {ember} Ember.', bleed: 'Apply {bleed} Bleed.', block: 'Gain {block} Block.', draw: 'Draw {draw} card.', fury: 'Gain {fury} Fury.', torn: 'Apply {torn} Torn.', crane: 'Fold {crane} Crane.' };
 
+// ================= FOLDBOUND — FOUR NEW HEROES =================
+Object.assign(CLASSES, {
+  rabbit: { name: 'Moon Rabbit', short: 'Rabbit', color: '#ece6f5', accent: '#d9a92c', weapon: 'Moon Pestle', primary: 'ink', secondary: 'hp',
+    base: { hp: 85, atk: 50, def: 55, ink: 95, ward: 70, spd: 100 },
+    blurb: 'An alchemist from the moon. Brews potions mid-fight, mixes them into elixirs, and throws the unstable ones.',
+    deck: ['r_dust', 'r_dust', 'r_dust', 'r_dust', 'r_guard', 'r_guard', 'r_guard', 'r_guard', 'r_brew'] },
+  miko: { name: 'Shrine Maiden', short: 'Maiden', color: '#f4f1ea', accent: '#d8402f', weapon: 'Gohei Wand', primary: 'ink', secondary: 'ward',
+    base: { hp: 82, atk: 45, def: 65, ink: 100, ward: 100, spd: 70 },
+    blurb: 'A shrine maiden with paper talismans. Seals enemies with traps that fire on the moves they are about to make.',
+    deck: ['m_ofuda', 'm_ofuda', 'm_ofuda', 'm_ofuda', 'm_ward', 'm_ward', 'm_ward', 'm_ward', 'm_bind'] },
+  master: { name: 'Folding Master', short: 'Master', color: '#e9dfc9', accent: '#2c4a8a', weapon: 'Bone Folder', primary: 'ink', secondary: 'def',
+    base: { hp: 88, atk: 70, def: 85, ink: 92, ward: 75, spd: 50 },
+    blurb: 'An old folder of great models. Sets cards aside face-down, then reveals them all at once, each stronger for the others.',
+    deck: ['o_edge', 'o_edge', 'o_edge', 'o_guard', 'o_guard', 'o_guard', 'o_mountain', 'o_mountain', 'o_reveal'] },
+  puppet: { name: 'Ink Puppeteer', short: 'Puppet', color: '#3a3550', accent: '#d8402f', weapon: 'Silk Strings', primary: 'ink', secondary: 'spd',
+    base: { hp: 60, atk: 65, def: 55, ink: 100, ward: 65, spd: 110 },
+    blurb: 'A masked performer who pulls the strings of enemies, turning their attacks on each other.',
+    deck: ['p_lash', 'p_lash', 'p_lash', 'p_lash', 'p_veil', 'p_veil', 'p_veil', 'p_veil', 'p_redirect'] },
+});
+
+Object.assign(CARDS, {
+  // ----- Moon Rabbit: Brewing -----
+  r_dust:    { cls: 'rabbit', name: 'Moon Dust', type: 'spell', cost: 1, rar: 'starter', tgt: 'enemy', v: { dmg: 7 }, up: { dmg: 10 }, text: 'Deal {dmg} ink damage.' },
+  r_guard:   { cls: 'rabbit', name: 'Mochi Guard', type: 'skill', cost: 1, rar: 'starter', tgt: 'self', v: { block: 5 }, up: { block: 8 }, text: 'Gain {block} Block.' },
+  r_brew:    { cls: 'rabbit', name: 'Quick Brew', type: 'skill', cost: 1, upCost: 0, rar: 'starter', tgt: 'self', v: { brew: 1, draw: 1 }, up: {}, text: 'Brew {brew} random potion. Draw {draw} card.' },
+  r_rain:    { cls: 'rabbit', name: 'Elixir Rain', type: 'skill', cost: 2, rar: 'common', tgt: 'self', v: { brew: 2 }, up: { brew: 3 }, text: 'Brew {brew} random potions.' },
+  r_tonic:   { cls: 'rabbit', name: 'Moonlight Tonic', type: 'spell', cost: 1, rar: 'common', tgt: 'enemy', v: { dmg: 5, per: 3 }, up: { dmg: 7, per: 4 }, sp: 'tonic', text: 'Deal {dmg} ink damage, +{per} per potion in your belt.' },
+  r_acid:    { cls: 'rabbit', name: 'Acid Splash', type: 'spell', cost: 1, rar: 'common', tgt: 'all', v: { dmgAll: 4, tornAll: 1 }, up: { dmgAll: 6 }, text: 'Deal {dmgAll} ink damage and apply {tornAll} Torn to ALL enemies.' },
+  r_hop:     { cls: 'rabbit', name: 'Rabbit Hop', type: 'skill', cost: 0, rar: 'common', tgt: 'self', v: { block: 3, draw: 1 }, up: { block: 5 }, text: 'Gain {block} Block. Draw {draw} card.' },
+  r_mochi:   { cls: 'rabbit', name: 'Mochi Wall', type: 'skill', cost: 2, rar: 'common', tgt: 'self', v: { block: 13 }, up: { block: 17 }, text: 'Gain {block} Block.' },
+  r_fizz:    { cls: 'rabbit', name: 'Fizz', type: 'spell', cost: 0, rar: 'common', tgt: 'enemy', v: { dmg: 4 }, up: { dmg: 6 }, text: 'Deal {dmg} ink damage.' },
+  r_cloud:   { cls: 'rabbit', name: 'Dust Cloud', type: 'skill', cost: 1, rar: 'common', tgt: 'self', v: { crumpleAll: 2, draw: 1 }, up: { crumpleAll: 3 }, text: 'Apply {crumpleAll} Crumpled to ALL enemies. Draw {draw} card.' },
+  r_volatile:{ cls: 'rabbit', name: 'Volatile Throw', type: 'spell', cost: 1, rar: 'uncommon', tgt: 'all', v: { dmgAll: 12 }, up: { dmgAll: 16 }, sp: 'volatile', text: 'Smash your first potion: deal {dmgAll} ink damage to ALL enemies.' },
+  r_mix:     { cls: 'rabbit', name: 'Mix', type: 'skill', cost: 1, upCost: 0, rar: 'uncommon', tgt: 'self', v: {}, up: {}, sp: 'mix', text: 'Combine your first two potions into a Grand Elixir (2 energy, draw 2, heal 15%).' },
+  r_batch:   { cls: 'rabbit', name: 'Second Batch', type: 'skill', cost: 1, upCost: 0, rar: 'uncommon', tgt: 'self', v: {}, up: {}, sp: 'batch', text: 'Copy your first potion into an empty slot.' },
+  r_lunar:   { cls: 'rabbit', name: 'Lunar Tide', type: 'spell', cost: 2, rar: 'uncommon', tgt: 'enemy', v: { dmg: 6 }, up: { dmg: 8 }, sp: 'lunar', text: 'Deal {dmg} ink damage once per potion in your belt (at least once).' },
+  r_herbal:  { cls: 'rabbit', name: 'Herbalist', type: 'power', cost: 1, rar: 'uncommon', tgt: 'self', v: { n: 5 }, up: { n: 8 }, pw: 'herbal', text: 'Whenever you drink a potion, gain {n} Block.' },
+  r_potency: { cls: 'rabbit', name: 'Potion Mastery', type: 'power', cost: 2, upCost: 1, rar: 'rare', tgt: 'self', v: { n: 1 }, up: {}, pw: 'potency', text: 'Potions you drink are 50% stronger.' },
+  r_flask:   { cls: 'rabbit', name: 'Bottomless Flask', type: 'power', cost: 2, rar: 'rare', tgt: 'self', v: { n: 1 }, up: {}, upCost: 1, pw: 'flask', text: 'At the start of your turn, brew a potion.' },
+  r_grand:   { cls: 'rabbit', name: 'Grand Brewing', type: 'skill', cost: 2, upCost: 1, rar: 'rare', tgt: 'self', v: {}, up: {}, sp: 'fill', exhaust: true, text: 'Fill your potion belt. Exhaust.' },
+  r_moonfall:{ cls: 'rabbit', name: 'Moonfall', type: 'spell', cost: 3, upCost: 2, rar: 'rare', tgt: 'all', v: { per: 10 }, up: {}, sp: 'moonfall', exhaust: true, lock: 'brewmaster', text: 'Drink every potion, then deal {per} ink damage to ALL enemies for each one. Exhaust.' },
+
+  // ----- Shrine Maiden: Seals -----
+  m_ofuda:   { cls: 'miko', name: 'Ofuda Strike', type: 'spell', cost: 1, rar: 'starter', tgt: 'enemy', v: { dmg: 7 }, up: { dmg: 10 }, text: 'Deal {dmg} ink damage.' },
+  m_ward:    { cls: 'miko', name: 'Purifying Ward', type: 'skill', cost: 1, rar: 'starter', tgt: 'self', v: { block: 6 }, up: { block: 9 }, text: 'Gain {block} Block.' },
+  m_bind:    { cls: 'miko', name: 'Binding Seal', type: 'skill', cost: 1, rar: 'starter', tgt: 'enemy', v: { bind: 7 }, up: { bind: 10 }, text: 'Seal: whenever this enemy attacks, it first takes {bind} damage.' },
+  m_leech:   { cls: 'miko', name: 'Leech Talisman', type: 'skill', cost: 1, rar: 'common', tgt: 'enemy', v: { leech: 5 }, up: { leech: 7 }, text: 'Seal: whenever this enemy attacks, you heal {leech}.' },
+  m_spirit:  { cls: 'miko', name: 'Spirit Seal', type: 'skill', cost: 1, rar: 'common', tgt: 'enemy', v: { spirit: 10 }, up: { spirit: 14 }, text: 'Seal: whenever this enemy does anything but attack, it takes {spirit} damage.' },
+  m_steal:   { cls: 'miko', name: 'Warding Seal', type: 'skill', cost: 1, rar: 'common', tgt: 'enemy', v: { steal: 1, block: 4 }, up: { block: 7 }, text: 'Gain {block} Block. Seal: Block this enemy would gain goes to you instead.' },
+  m_bell:    { cls: 'miko', name: 'Bell Chime', type: 'spell', cost: 1, rar: 'common', tgt: 'all', v: { dmgAll: 5 }, up: { dmgAll: 7 }, text: 'Deal {dmgAll} ink damage to ALL enemies.' },
+  m_beads:   { cls: 'miko', name: 'Prayer Beads', type: 'skill', cost: 1, rar: 'common', tgt: 'self', v: { block: 7 }, up: { block: 10 }, text: 'Gain {block} Block.' },
+  m_rope:    { cls: 'miko', name: 'Sacred Rope', type: 'skill', cost: 2, rar: 'common', tgt: 'self', v: { bindAll: 6 }, up: { bindAll: 9 }, text: 'Seal ALL enemies with Binding {bindAll}.' },
+  m_purify:  { cls: 'miko', name: 'Purify', type: 'skill', cost: 0, rar: 'common', tgt: 'self', v: { draw: 1 }, up: { draw: 2 }, sp: 'purify', text: 'Remove your Torn, Crumpled and Soggy. Draw {draw} card.' },
+  m_omikuji: { cls: 'miko', name: 'Omikuji', type: 'skill', cost: 0, rar: 'common', tgt: 'self', v: { draw: 2 }, up: { draw: 3 }, exhaust: true, text: 'Draw {draw} cards. Exhaust.' },
+  m_exor:    { cls: 'miko', name: 'Exorcism Seal', type: 'skill', cost: 1, rar: 'uncommon', tgt: 'enemy', v: { exorcise: 12 }, up: { exorcise: 18 }, text: 'Seal: when this enemy is destroyed, deal {exorcise} damage to ALL other enemies.' },
+  m_kagura:  { cls: 'miko', name: 'Kagura Dance', type: 'spell', cost: 1, rar: 'uncommon', tgt: 'enemy', v: { dmg: 5, per: 5 }, up: { dmg: 7, per: 7 }, sp: 'kagura', text: 'Deal {dmg} ink damage, +{per} per Seal on the enemy.' },
+  m_storm:   { cls: 'miko', name: 'Talisman Storm', type: 'spell', cost: 2, rar: 'uncommon', tgt: 'all', v: { dmg: 4, hits: 4 }, up: { hits: 5 }, sp: 'storm', text: 'Deal {dmg} ink damage to a random enemy {hits} times.' },
+  m_shiki:   { cls: 'miko', name: 'Paper Shikigami', type: 'power', cost: 1, rar: 'uncommon', tgt: 'self', v: { n: 3 }, up: { n: 5 }, pw: 'shiki', text: 'At the start of your turn, seal a random enemy with Binding {n}.' },
+  m_chime:   { cls: 'miko', name: 'Shrine Bell', type: 'power', cost: 1, upCost: 0, rar: 'uncommon', tgt: 'self', v: { n: 3 }, up: {}, pw: 'bell', text: 'Whenever a Seal triggers, gain {n} Block.' },
+  m_torii:   { cls: 'miko', name: 'Torii Gate', type: 'skill', cost: 2, rar: 'rare', tgt: 'self', v: { block: 12 }, up: { block: 16 }, sp: 'torii', text: 'Gain {block} Block. Seals trigger twice until your next turn.' },
+  m_kami:    { cls: 'miko', name: "Kami's Favor", type: 'power', cost: 2, upCost: 1, rar: 'rare', tgt: 'self', v: { n: 1 }, up: {}, pw: 'kami', text: 'Seals you apply are 50% stronger.' },
+  m_divine:  { cls: 'miko', name: 'Divine Wind', type: 'spell', cost: 3, rar: 'rare', tgt: 'all', v: { dmgAll: 12 }, up: { dmgAll: 16 }, sp: 'divine', text: 'Deal {dmgAll} ink damage to ALL enemies. Sealed enemies take double.' },
+  m_sun:     { cls: 'miko', name: 'Sun Goddess Seal', type: 'skill', cost: 2, rar: 'rare', tgt: 'self', v: { bindAll: 8, spiritAll: 8 }, up: { bindAll: 12, spiritAll: 12 }, exhaust: true, lock: 'sealmaster', text: 'Seal ALL enemies with Binding {bindAll} and Spirit {spiritAll}. Exhaust.' },
+
+  // ----- Folding Master: Fold and Reveal -----
+  o_edge:    { cls: 'master', name: 'Paper Edge', type: 'spell', cost: 1, rar: 'starter', tgt: 'enemy', v: { dmg: 6 }, up: { dmg: 9 }, text: 'Deal {dmg} ink damage.' },
+  o_guard:   { cls: 'master', name: 'Valley Fold', type: 'skill', cost: 1, rar: 'starter', tgt: 'self', v: { block: 5 }, up: { block: 8 }, text: 'Gain {block} Block.' },
+  o_mountain:{ cls: 'master', name: 'Mountain Fold', type: 'spell', cost: 1, rar: 'starter', tgt: 'enemy', fold: true, v: { dmg: 11 }, up: { dmg: 15 }, text: 'Fold. When revealed: deal {dmg} ink damage.' },
+  o_reveal:  { cls: 'master', name: 'Reveal', type: 'spell', cost: 1, upCost: 0, rar: 'starter', tgt: 'enemy', v: { bonus: 30 }, up: {}, sp: 'reveal', retain: true, text: 'Reveal every folded card. Each is {bonus}% stronger for every other card revealed with it. Retain.' },
+  o_squash:  { cls: 'master', name: 'Squash Fold', type: 'spell', cost: 1, rar: 'common', tgt: 'all', fold: true, v: { dmgAll: 8 }, up: { dmgAll: 11 }, text: 'Fold. When revealed: deal {dmgAll} ink damage to ALL enemies.' },
+  o_petal:   { cls: 'master', name: 'Petal Fold', type: 'skill', cost: 1, rar: 'common', tgt: 'self', fold: true, v: { block: 11 }, up: { block: 15 }, text: 'Fold. When revealed: gain {block} Block.' },
+  o_reverse: { cls: 'master', name: 'Reverse Fold', type: 'spell', cost: 1, rar: 'common', tgt: 'enemy', fold: true, v: { dmg: 8, torn: 2 }, up: { dmg: 10, torn: 3 }, text: 'Fold. When revealed: deal {dmg} ink damage and apply {torn} Torn.' },
+  o_crimp:   { cls: 'master', name: 'Crimp', type: 'spell', cost: 0, rar: 'common', tgt: 'enemy', fold: true, v: { dmg: 6 }, up: { dmg: 9 }, text: 'Fold. When revealed: deal {dmg} ink damage.' },
+  o_swivel:  { cls: 'master', name: 'Swivel Fold', type: 'skill', cost: 0, rar: 'common', tgt: 'self', v: { draw: 2 }, up: { draw: 3 }, exhaust: true, text: 'Draw {draw} cards. Exhaust.' },
+  o_pleat:   { cls: 'master', name: 'Pleat', type: 'skill', cost: 1, rar: 'common', tgt: 'self', v: { block: 5, per: 2 }, up: { block: 7, per: 3 }, sp: 'pleat', text: 'Gain {block} Block, +{per} per folded card.' },
+  o_bird:    { cls: 'master', name: 'Bird Base', type: 'skill', cost: 1, rar: 'common', tgt: 'self', fold: true, v: { crane: 1, block: 5 }, up: { crane: 2 }, text: 'Fold. When revealed: fold {crane} Crane and gain {block} Block.' },
+  o_inside:  { cls: 'master', name: 'Inside Reverse', type: 'skill', cost: 1, upCost: 0, rar: 'uncommon', tgt: 'self', v: { draw: 1 }, up: {}, sp: 'foldrand', text: 'Fold a random other card from your hand. Draw {draw} card.' },
+  o_grand:   { cls: 'master', name: 'Grand Reveal', type: 'spell', cost: 2, rar: 'uncommon', tgt: 'enemy', v: { bonus: 40 }, up: { bonus: 55 }, sp: 'reveal', retain: true, text: 'Reveal every folded card. Each is {bonus}% stronger for every other card revealed with it. Retain.' },
+  o_sink:    { cls: 'master', name: 'Sink Fold', type: 'spell', cost: 2, rar: 'uncommon', tgt: 'enemy', fold: true, v: { dmg: 20 }, up: { dmg: 26 }, text: 'Fold. When revealed: deal {dmg} ink damage.' },
+  o_blade:   { cls: 'master', name: 'Hidden Blade', type: 'spell', cost: 1, rar: 'uncommon', tgt: 'enemy', fold: true, v: { dmg: 5, hits: 3 }, up: { dmg: 6 }, text: 'Fold. When revealed: deal {dmg} ink damage 3 times.' },
+  o_prelim:  { cls: 'master', name: 'Preliminary Base', type: 'skill', cost: 0, rar: 'uncommon', tgt: 'self', v: { draw: 1 }, up: { draw: 2 }, sp: 'prelim', text: 'Draw {draw} card. If you have 3+ folded cards, gain 1 energy.' },
+  o_patience:{ cls: 'master', name: 'Patient Hands', type: 'power', cost: 1, rar: 'uncommon', tgt: 'self', v: { n: 3 }, up: { n: 5 }, pw: 'patience', text: 'At the end of your turn, gain {n} Block per folded card.' },
+  o_eye:     { cls: 'master', name: "Master's Eye", type: 'power', cost: 2, upCost: 1, rar: 'rare', tgt: 'self', v: { n: 15 }, up: {}, pw: 'eye', text: 'Reveals give +{n}% more per card.' },
+  o_kusu:    { cls: 'master', name: 'Kusudama', type: 'spell', cost: 3, rar: 'rare', tgt: 'all', fold: true, v: { dmgAll: 16, block: 10 }, up: { dmgAll: 22, block: 14 }, text: 'Fold. When revealed: deal {dmgAll} ink damage to ALL enemies and gain {block} Block.' },
+  o_dragon:  { cls: 'master', name: 'Paper Dragon', type: 'spell', cost: 3, upCost: 2, rar: 'rare', tgt: 'all', fold: true, v: { dmgAll: 26 }, up: {}, lock: 'origamist', text: 'Fold. When revealed: deal {dmgAll} ink damage to ALL enemies.' },
+
+  // ----- Ink Puppeteer: Strings -----
+  p_lash:    { cls: 'puppet', name: 'String Lash', type: 'spell', cost: 1, rar: 'starter', tgt: 'enemy', v: { dmg: 6 }, up: { dmg: 9 }, text: 'Deal {dmg} ink damage.' },
+  p_veil:    { cls: 'puppet', name: 'Silk Veil', type: 'skill', cost: 1, rar: 'starter', tgt: 'self', v: { block: 5 }, up: { block: 8 }, text: 'Gain {block} Block.' },
+  p_redirect:{ cls: 'puppet', name: 'Redirect', type: 'skill', cost: 1, upCost: 0, rar: 'starter', tgt: 'enemy', v: { redirect: 1 }, up: {}, text: "If this enemy attacks this turn, it hits another enemy instead of you (itself if alone)." },
+  p_cut:     { cls: 'puppet', name: 'Cut Strings', type: 'skill', cost: 1, rar: 'common', tgt: 'enemy', v: { cut: 1, draw: 1 }, up: { draw: 2 }, text: "If this enemy attacks this turn, it deals half damage. Draw {draw} card." },
+  p_tangle:  { cls: 'puppet', name: 'Tangled Strings', type: 'skill', cost: 1, rar: 'common', tgt: 'self', v: { draw: 1 }, up: { draw: 2 }, sp: 'tangle', text: 'Redirect a random attacking enemy. Draw {draw} card.' },
+  p_mario:   { cls: 'puppet', name: 'Marionette Strike', type: 'spell', cost: 1, rar: 'common', tgt: 'enemy', v: { dmg: 7 }, up: { dmg: 10 }, sp: 'mario', text: 'Deal {dmg} ink damage. Double if this enemy is redirected.' },
+  p_applause:{ cls: 'puppet', name: 'Applause', type: 'skill', cost: 0, rar: 'common', tgt: 'self', v: { block: 3, draw: 1 }, up: { block: 5 }, text: 'Gain {block} Block. Draw {draw} card.' },
+  p_smoke:   { cls: 'puppet', name: 'Stage Smoke', type: 'skill', cost: 1, rar: 'common', tgt: 'self', v: { block: 6, crumpleAll: 1 }, up: { block: 9, crumpleAll: 2 }, text: 'Gain {block} Block. Apply {crumpleAll} Crumpled to ALL enemies.' },
+  p_show:    { cls: 'puppet', name: 'Puppet Show', type: 'spell', cost: 2, rar: 'common', tgt: 'all', v: { dmgAll: 7 }, up: { dmgAll: 10 }, text: 'Deal {dmgAll} ink damage to ALL enemies.' },
+  p_twin:    { cls: 'puppet', name: 'Twin Strings', type: 'spell', cost: 1, rar: 'common', tgt: 'enemy', v: { dmg: 4, hits: 2 }, up: { dmg: 6 }, text: 'Deal {dmg} ink damage twice.' },
+  p_mask:    { cls: 'puppet', name: 'Paper Mask', type: 'skill', cost: 1, rar: 'common', tgt: 'self', v: { block: 8 }, up: { block: 11 }, text: 'Gain {block} Block.' },
+  p_snarl:   { cls: 'puppet', name: 'Snarl', type: 'skill', cost: 1, rar: 'uncommon', tgt: 'enemy', v: { crumple: 2 }, up: { crumple: 3 }, sp: 'snarl', text: "Cancel this enemy's charged attack (it must charge again). Apply {crumple} Crumpled." },
+  p_mirror:  { cls: 'puppet', name: 'Mirror Mask', type: 'skill', cost: 2, upCost: 1, rar: 'uncommon', tgt: 'self', v: { redirectAll: 1 }, up: {}, exhaust: true, text: "This turn, every attacking enemy hits another enemy instead of you. Exhaust." },
+  p_encore:  { cls: 'puppet', name: 'Encore', type: 'skill', cost: 1, rar: 'uncommon', tgt: 'self', v: { draw: 2, block: 3 }, up: { draw: 3 }, text: 'Draw {draw} cards. Gain {block} Block.' },
+  p_strings: { cls: 'puppet', name: 'Strings Attached', type: 'power', cost: 1, rar: 'uncommon', tgt: 'self', v: { n: 4 }, up: { n: 6 }, pw: 'strings', text: 'Whenever an enemy hits another enemy, gain {n} Block.' },
+  p_finale:  { cls: 'puppet', name: 'Finale', type: 'spell', cost: 2, rar: 'rare', tgt: 'enemy', v: { dmg: 8, mul: 1 }, up: { dmg: 12 }, sp: 'finale', text: 'Deal {dmg} ink damage, plus all damage enemies have dealt each other this combat.' },
+  p_master:  { cls: 'puppet', name: 'Puppet Master', type: 'power', cost: 2, upCost: 1, rar: 'rare', tgt: 'self', v: { n: 1 }, up: {}, pw: 'master', text: 'At the start of your turn, redirect a random attacking enemy.' },
+  p_grand:   { cls: 'puppet', name: 'Grand Guignol', type: 'skill', cost: 2, rar: 'rare', tgt: 'self', v: { redirectAll: 1 }, up: {}, upCost: 1, sp: 'guignol', exhaust: true, lock: 'puppeteer', text: "This turn, every attacking enemy hits another enemy instead, for double damage. Exhaust." },
+});
+for (const id in CARDS) CARDS[id].id = id;
+
+const POT_SPECIAL = { elixir: { name: 'Grand Elixir', col: '#f2c94c', tgt: 'self', fx: { energy: 2, draw: 2, healPct: 15 }, desc: 'Gain 2 energy, draw 2 cards and heal 15%.', special: true } };
+Object.assign(POTIONS, POT_SPECIAL);
+const POT_POOL = Object.keys(POTIONS).filter(k => !POTIONS[k].special);
+
+ACHIEVEMENTS.push(
+  { id: 'brewmaster', name: 'Brewmaster', desc: 'Drink 3 potions in one turn.', reward: { unlock: 'r_moonfall' } },
+  { id: 'sealmaster', name: 'Sealbound', desc: 'Trigger 6 Seals in one enemy turn.', reward: { unlock: 'm_sun' } },
+  { id: 'origamist', name: 'Grand Origamist', desc: 'Reveal 6 folded cards at once.', reward: { unlock: 'o_dragon' } },
+  { id: 'puppeteer', name: 'Pulling Strings', desc: 'Make enemies deal 40 damage to each other in one combat.', reward: { unlock: 'p_grand' } },
+);
+const allf = ACHIEVEMENTS.find(a => a.id === 'allfour'); if (allf) allf.desc = 'Win a battle with every hero.';
+
+const TT = (cls, trees) => { TALENTS[cls] = trees; };
+TT('rabbit', [
+  { name: 'Brewer', talents: [
+    T('rb1', 'Steady Hands', 0, 3, { potPct: 10 }, r => `Potions are ${10 * r}% stronger`),
+    T('rb2', 'Bigger Belt', 0, 1, { potSlots: 1 }, () => 'Carry 1 more potion'),
+    T('rb3', 'Bubbling Start', 1, 2, { brewStart: 1 }, r => `Start each combat by brewing ${r} potion${r > 1 ? 's' : ''}`),
+    T('rb4', 'Herb Lore', 1, 3, { inkPct: 4 }, r => `+${4 * r}% Ink`),
+    T('rb5', "Alchemist's Eye", 2, 3, { spellDmgPct: 5 }, r => `Spells deal +${5 * r}% damage`),
+    T('rb6', 'Elixir Rain', 2, 1, { card: 'r_rain' }, () => 'Add Elixir Rain to your starting deck'),
+    T('rb7', 'Endless Flask', 3, 1, { flag: 'flaskAll' }, () => 'Capstone: brew a potion at the start of every turn'),
+  ] },
+  { name: 'Mochi', talents: [
+    T('rm1', 'Soft Fur', 0, 3, { hpPct: 5 }, r => `+${5 * r}% max HP`),
+    T('rm2', 'Mochi Pound', 0, 3, { startBlock: 3 }, r => `Start each combat with ${3 * r} Block`),
+    T('rm3', 'Herbal Tea', 1, 3, { healAfter: 3 }, r => `Heal ${3 * r}% max HP after each combat`),
+    T('rm4', 'Moon Calm', 1, 3, { wardPct: 7 }, r => `+${7 * r}% Ward`),
+    T('rm5', 'Comfort Food', 2, 3, { drinkHeal: 2 }, r => `Heal ${2 * r} HP whenever you drink a potion`),
+    T('rm6', 'Mochi Wall', 2, 1, { card: 'r_mochi' }, () => 'Add Mochi Wall to your starting deck'),
+    T('rm7', 'Full Moon', 3, 1, { flag: 'drinkBlock' }, () => 'Capstone: gain 8 Block whenever you drink a potion'),
+  ] },
+  { name: 'Volatile', talents: [
+    T('rv1', 'Quick Fuse', 0, 3, { spdPct: 7 }, r => `+${7 * r}% Speed`),
+    T('rv2', 'Acidic', 0, 2, { emberPlus: 1 }, r => `Ember you apply +${r}`),
+    T('rv3', 'Shrapnel', 1, 3, { volatPlus: 3 }, r => `Smashing a potion deals +${3 * r} base damage`),
+    T('rv4', 'Fizzing', 1, 3, { spellDmgPct: 5 }, r => `Spells deal +${5 * r}% damage`),
+    T('rv5', 'Reckless Mixing', 2, 3, { inkPct: 4 }, r => `+${4 * r}% Ink`),
+    T('rv6', 'Volatile Throw', 2, 1, { card: 'r_volatile' }, () => 'Add Volatile Throw to your starting deck'),
+    T('rv7', 'Chain Reaction', 3, 1, { flag: 'spillBoom' }, () => 'Capstone: when your belt is full, extra potions explode for 8 damage to ALL enemies'),
+  ] },
+]);
+TT('miko', [
+  { name: 'Wards', talents: [
+    T('mw1', 'Paper Skin', 0, 3, { defPct: 5 }, r => `+${5 * r}% Defense`),
+    T('mw2', 'Prayer', 0, 3, { startBlock: 3 }, r => `Start each combat with ${3 * r} Block`),
+    T('mw3', 'Steadfast', 1, 3, { wardPct: 7 }, r => `+${7 * r}% Ward`),
+    T('mw4', 'Warding Bell', 1, 3, { sealBlock: 1 }, r => `Gain ${r} Block whenever a Seal triggers`),
+    T('mw5', 'Holy Ground', 2, 3, { hpPct: 5 }, r => `+${5 * r}% max HP`),
+    T('mw6', 'Prayer Beads', 2, 1, { card: 'm_beads' }, () => 'Add Prayer Beads to your starting deck'),
+    T('mw7', 'Sanctuary', 3, 1, { flag: 'toriiStart' }, () => 'Capstone: Seals trigger twice during the first enemy turn of each combat'),
+  ] },
+  { name: 'Exorcism', talents: [
+    T('me1', 'Sharp Ink', 0, 3, { inkPct: 4 }, r => `+${4 * r}% Ink`),
+    T('me2', 'Binding Words', 0, 3, { sealPct: 10 }, r => `Seals are ${10 * r}% stronger`),
+    T('me3', 'Exorcist', 1, 3, { spellDmgPct: 5 }, r => `Spells deal +${5 * r}% damage`),
+    T('me4', 'Spirit Ward', 1, 3, { startBindAll: 2 }, r => `Start each combat by sealing ALL enemies with Binding ${2 * r}`),
+    T('me5', 'Kami Voice', 2, 3, { sealPct: 10 }, r => `Seals are ${10 * r}% stronger`),
+    T('me6', 'Kagura Dance', 2, 1, { card: 'm_kagura' }, () => 'Add Kagura Dance to your starting deck'),
+    T('me7', 'Divine Retribution', 3, 1, { flag: 'bindEveryHit' }, () => 'Capstone: Binding Seals trigger on every hit of an attack'),
+  ] },
+  { name: 'Shrine', talents: [
+    T('ms1', 'Shrine Keeper', 0, 3, { hpPct: 4 }, r => `+${4 * r}% max HP`),
+    T('ms2', 'Offering', 0, 3, { healAfter: 3 }, r => `Heal ${3 * r}% max HP after each combat`),
+    T('ms3', 'Leech Lore', 1, 3, { leechPlus: 1 }, r => `Leech Seals heal ${r} more`),
+    T('ms4', 'Purity', 1, 3, { regen: 1 }, r => `Heal ${r} HP at the start of each turn`),
+    T('ms5', 'Grace', 2, 3, { wardPct: 5 }, r => `+${5 * r}% Ward`),
+    T('ms6', 'Leech Talisman', 2, 1, { card: 'm_leech' }, () => 'Add Leech Talisman to your starting deck'),
+    T('ms7', "Kami's Blessing", 3, 1, { flag: 'kamiAll' }, () => 'Capstone: start every combat with Kami’s Favor (Seals 50% stronger)'),
+  ] },
+]);
+TT('master', [
+  { name: 'Crease', talents: [
+    T('oc1', 'Sharp Creases', 0, 3, { inkPct: 4 }, r => `+${4 * r}% Ink`),
+    T('oc2', 'Mountain Folder', 0, 3, { foldPct: 8 }, r => `Revealed cards are ${8 * r}% stronger`),
+    T('oc3', 'Precision', 1, 3, { spellDmgPct: 5 }, r => `Spells deal +${5 * r}% damage`),
+    T('oc4', 'Steady Hands', 1, 3, { defPct: 5 }, r => `+${5 * r}% Defense`),
+    T('oc5', 'Complex Model', 2, 3, { foldPct: 8 }, r => `Revealed cards are ${8 * r}% stronger`),
+    T('oc6', 'Squash Fold', 2, 1, { card: 'o_squash' }, () => 'Add Squash Fold to your starting deck'),
+    T('oc7', 'Kusudama Mind', 3, 1, { flag: 'foldEcho' }, () => 'Capstone: the first card revealed each Reveal resolves twice'),
+  ] },
+  { name: 'Patience', talents: [
+    T('op1', 'Calm Breath', 0, 3, { hpPct: 5 }, r => `+${5 * r}% max HP`),
+    T('op2', 'Valley Guard', 0, 3, { startBlock: 3 }, r => `Start each combat with ${3 * r} Block`),
+    T('op3', 'Waiting Hands', 1, 3, { foldBlock: 1 }, r => `At the end of your turn, gain ${r} Block per folded card`),
+    T('op4', 'Tea Ceremony', 1, 3, { healAfter: 3 }, r => `Heal ${3 * r}% max HP after each combat`),
+    T('op5', 'Endurance', 2, 3, { wardPct: 7 }, r => `+${7 * r}% Ward`),
+    T('op6', 'Petal Fold', 2, 1, { card: 'o_petal' }, () => 'Add Petal Fold to your starting deck'),
+    T('op7', 'Living Paper', 3, 1, { flag: 'startFold' }, () => 'Capstone: start each combat with a Mountain Fold already folded'),
+  ] },
+  { name: 'Grand Design', talents: [
+    T('og1', 'Vision', 0, 3, { revealPlus: 5 }, r => `Reveals give +${5 * r}% more per card`),
+    T('og2', 'Model Base', 0, 1, { drawT1: 1 }, () => 'Draw 1 extra card on turn 1'),
+    T('og3', 'Momentum', 1, 3, { spdPct: 7 }, r => `+${7 * r}% Speed`),
+    T('og4', 'Grand Plan', 1, 3, { revealPlus: 5 }, r => `Reveals give +${5 * r}% more per card`),
+    T('og5', 'Architect', 2, 3, { inkPct: 4 }, r => `+${4 * r}% Ink`),
+    T('og6', 'Grand Reveal', 2, 1, { card: 'o_grand' }, () => 'Add Grand Reveal to your starting deck'),
+    T('og7', 'Masterpiece', 3, 1, { flag: 'revealEnergy' }, () => 'Capstone: each Reveal refunds 1 energy for every 3 cards revealed'),
+  ] },
+]);
+TT('puppet', [
+  { name: 'Marionette', talents: [
+    T('pm1', 'Light Fingers', 0, 3, { spdPct: 7 }, r => `+${7 * r}% Speed`),
+    T('pm2', 'Quick Strings', 0, 1, { drawT1: 1 }, () => 'Draw 1 extra card on turn 1'),
+    T('pm3', 'Control', 1, 3, { inkPct: 4 }, r => `+${4 * r}% Ink`),
+    T('pm4', 'Long Strings', 1, 1, { startRedirect: 1 }, () => 'At the start of each combat, redirect a random enemy'),
+    T('pm5', 'Weaver', 2, 3, { defPct: 5 }, r => `+${5 * r}% Defense`),
+    T('pm6', 'Tangled Strings', 2, 1, { card: 'p_tangle' }, () => 'Add Tangled Strings to your starting deck'),
+    T('pm7', 'Puppet King', 3, 1, { flag: 'masterAll' }, () => 'Capstone: at the start of each turn, redirect a random attacking enemy'),
+  ] },
+  { name: 'Stagecraft', talents: [
+    T('pc1', 'Costume', 0, 3, { hpPct: 5 }, r => `+${5 * r}% max HP`),
+    T('pc2', 'Stage Presence', 0, 3, { startBlock: 3 }, r => `Start each combat with ${3 * r} Block`),
+    T('pc3', 'Smoke and Mirrors', 1, 3, { wardPct: 7 }, r => `+${7 * r}% Ward`),
+    T('pc4', 'Applause', 1, 3, { healAfter: 3 }, r => `Heal ${3 * r}% max HP after each combat`),
+    T('pc5', 'Understudy', 2, 3, { defPct: 5 }, r => `+${5 * r}% Defense`),
+    T('pc6', 'Paper Mask', 2, 1, { card: 'p_mask' }, () => 'Add Paper Mask to your starting deck'),
+    T('pc7', 'Curtain Call', 3, 1, { flag: 'cheatDeath' }, () => 'Capstone: once per combat, survive a killing blow at 1 HP and gain 15 Block'),
+  ] },
+  { name: 'Finale', talents: [
+    T('pf1', 'Sharp Wit', 0, 3, { inkPct: 4 }, r => `+${4 * r}% Ink`),
+    T('pf2', 'Crossfire', 0, 3, { friendlyPct: 15 }, r => `Redirected attacks deal ${15 * r}% more damage`),
+    T('pf3', 'Showstopper', 1, 3, { spellDmgPct: 5 }, r => `Spells deal +${5 * r}% damage`),
+    T('pf4', 'Cruel Play', 1, 1, { redirectTorn: 2 }, () => 'Enemies hit by a redirected attack gain 2 Torn'),
+    T('pf5', 'Drama', 2, 3, { friendlyPct: 15 }, r => `Redirected attacks deal ${15 * r}% more damage`),
+    T('pf6', 'Finale', 2, 1, { card: 'p_finale' }, () => 'Add Finale to your starting deck'),
+    T('pf7', 'Standing Ovation', 3, 1, { flag: 'ovation' }, () => 'Capstone: the first time each turn an enemy hits another, gain 1 energy next turn'),
+  ] },
+]);
+const CARD_TALENTS2 = {
+  rabbit: [
+    [CM('rb8', 'Practised Brewing', 1, 'r_brew', { cost: -1 }, 'Quick Brew costs 0'),
+     CM('rb9', 'Elixir Storm', 2, 'r_rain', { add: { brew: 1 } }, 'Elixir Rain brews 1 more potion', 'rb6')],
+    [CM('rm8', 'Sticky Mochi', 1, 'r_guard', { add: { block: 3 } }, 'Mochi Guard gains +3 base Block'),
+     CM('rm9', 'Quick Wall', 2, 'r_mochi', { cost: -1 }, 'Mochi Wall costs 1 less', 'rm6')],
+    [CM('rv8', 'Burning Dust', 1, 'r_dust', { add: { ember: 2 } }, 'Moon Dust also applies 2 Ember'),
+     CM('rv9', 'Hair Trigger', 2, 'r_volatile', { cost: -1, innate: true }, 'Volatile Throw costs 0 and is in your opening hand', 'rv6')],
+  ],
+  miko: [
+    [CM('mw8', 'Blessed Ward', 1, 'm_ward', { add: { block: 3 } }, 'Purifying Ward gains +3 base Block'),
+     CM('mw9', 'Rosary', 2, 'm_beads', { innate: true, add: { draw: 1 } }, 'Prayer Beads draws a card and is in your opening hand', 'mw6')],
+    [CM('me8', 'Swift Binding', 1, 'm_bind', { cost: -1 }, 'Binding Seal costs 0'),
+     CM('me9', 'Endless Dance', 2, 'm_kagura', { retain: true, add: { per: 2 } }, 'Kagura Dance deals +2 per Seal and stays in hand until played', 'me6')],
+    [CM('ms8', 'Twin Talisman', 1, 'm_bind', { add: { leech: 2 } }, 'Binding Seal also applies Leech 2'),
+     CM('ms9', 'Swift Leech', 2, 'm_leech', { cost: -1 }, 'Leech Talisman costs 0', 'ms6')],
+  ],
+  master: [
+    [CM('oc8', 'Deep Mountain', 1, 'o_mountain', { add: { dmg: 4 } }, 'Mountain Fold deals +4 base damage'),
+     CM('oc9', 'Light Squash', 2, 'o_squash', { cost: -1 }, 'Squash Fold costs 0', 'oc6')],
+    [CM('op8', 'Practised Valley', 1, 'o_guard', { up: true }, 'Every Valley Fold starts upgraded'),
+     CM('op9', 'Quick Petal', 2, 'o_petal', { cost: -1 }, 'Petal Fold costs 0', 'op6')],
+    [CM('og8', 'Easy Reveal', 1, 'o_reveal', { up: true }, 'Reveal starts upgraded (costs 0)'),
+     CM('og9', 'Opening Night', 2, 'o_grand', { innate: true, retain: true }, 'Grand Reveal is in your opening hand and stays in hand until played', 'og6')],
+  ],
+  puppet: [
+    [CM('pm8', 'Light Touch', 1, 'p_redirect', { up: true }, 'Redirect starts upgraded (costs 0)'),
+     CM('pm9', 'Knotwork', 2, 'p_tangle', { add: { draw: 1 }, cost: -1 }, 'Tangled Strings costs 0 and draws 1 more', 'pm6')],
+    [CM('pc8', 'Layered Veil', 1, 'p_veil', { add: { block: 3 } }, 'Silk Veil gains +3 base Block'),
+     CM('pc9', 'Mask On', 2, 'p_mask', { innate: true, add: { draw: 1 } }, 'Paper Mask draws a card and is in your opening hand', 'pc6')],
+    [CM('pf8', 'Barbed Lash', 1, 'p_lash', { add: { torn: 1 } }, 'String Lash also applies 1 Torn'),
+     CM('pf9', 'Grand Finale', 2, 'p_finale', { retain: true, cost: -1 }, 'Finale costs 1 less and stays in hand until played', 'pf6')],
+  ],
+};
+for (const cls in CARD_TALENTS2) CARD_TALENTS2[cls].forEach((list, ti) => list.forEach(t => TALENTS[cls][ti].talents.push(t)));
+Object.assign(ADD_TEXT, { brew: 'Brew {brew} potion.', leech: 'Seal: when it attacks, you heal {leech}.', bind: 'Seal: Binding {bind}.' });
+
 // ================= FOLDBOUND — ORIGAMI ART =================
 // Each sprite is a list of [shade, points] facets on a 100×100 grid.
 // shades: 0 light, 1 base, 2 dark, 3 darker, 4 accent, 5 paper white, 6 ink, 7 steel
@@ -943,6 +1226,7 @@ function relicArt(id) {
     <text x="20" y="24.5" text-anchor="middle" font-family="Dela Gothic One,system-ui,sans-serif" font-size="11" fill="#fff">${ini}</text></svg>`;
 }
 
+
 function enemyArt(e) { return art(e.art, e.col, { crab: e.key === 'crab' }); }
 function heroArt(cls, opts) { return art(cls, CLASSES[cls].color, Object.assign({ accent: CLASSES[cls].accent, flip: cls === 'tiger' }, opts || {})); }
 
@@ -970,6 +1254,33 @@ function gearIcon(slot, rarity) {
   if (!rarity) { S[0] = '#ece7dc'; S[1] = '#e2dccf'; S[2] = '#d6cfc0'; S[3] = '#c9c1b0'; S[6] = '#b9b0a0'; }
   return `<svg class="art" viewBox="0 0 40 40" aria-hidden="true"><g stroke="#00000022" stroke-width=".5" stroke-linejoin="round">${GEAR_ART[slot].map(([s, p]) => `<polygon points="${p}" fill="${S[s]}"/>`).join('')}</g></svg>`;
 }
+// ---- new heroes ----
+ART.rabbit = [[5, '16,60 28,55 30,68 19,71'], [2, '50,30 55,2 61,4 59,33'], [1, '58,32 66,0 72,2 66,34'], [4, '62,26 66,7 68,9 64,28'],
+  [1, '26,50 50,38 62,48 64,82 30,86'], [0, '40,46 50,38 60,50 50,70'], [2, '30,86 64,82 60,92 34,94'],
+  [0, '52,28 72,30 80,44 62,48 50,40'], [1, '62,48 80,44 74,53'], [6, '66,36 69,35 68,38'], [4, '79,42 82,43 80,45'],
+  [0, '55,68 65,68 67,90 57,92'], [2, '28,88 52,88 54,96 25,96'],
+  [3, '70,76 97,76 93,93 74,93'], [2, '68,73 99,73 97,78 70,78'], [5, '80,52 84,50 92,74 88,76']];
+ART.miko = [[6, '35,9 65,9 71,58 29,58'], [4, '31,55 69,55 76,97 24,97'], [3, '49,58 51,58 51,97 49,97'], [3, '38,62 40,62 34,97 32,97'], [3, '60,62 62,62 68,97 66,97'],
+  [1, '17,34 34,31 34,62 15,60'], [2, '66,31 83,34 85,60 66,62'], [0, '34,30 50,28 50,58 34,58'], [1, '50,28 66,30 66,58 50,58'], [4, '43,29 50,41 57,29 50,34'],
+  [0, '42,12 58,12 58,26 50,30 42,26'], [6, '40,9 60,9 61,16 50,13 39,16'], [5, '57,6 63,3 62,10'],
+  [3, '80,18 83,18 83,64 80,64'], [5, '83,20 93,24 86,29 95,33 88,38 83,34'], [5, '7,40 17,37 20,55 10,58'], [4, '11,44 16,43 16,48 11,49']];
+ART.master = [[1, '29,34 71,34 79,97 21,97'], [2, '50,34 71,34 79,97 50,97'], [3, '29,60 71,60 72,65 28,65'],
+  [0, '16,38 31,34 30,63 14,61'], [2, '69,34 84,38 86,61 70,63'], [0, '40,10 50,5 60,10 60,27 40,27'], [1, '50,5 60,10 60,27 50,27'],
+  [5, '41,23 59,23 55,44 50,49 45,44'], [5, '42,14 48,13 48,16 42,17'], [5, '52,13 58,14 58,17 52,16'], [6, '44,19 47,19 47,20 44,20'], [6, '53,19 56,19 56,20 53,20'],
+  [5, '2,46 15,39 13,51'], [7, '12,47 26,35 19,51'], [4, '19,51 13,51 16,56'], [5, '81,40 85,38 93,66 89,68']];
+ART.puppet = [[2, '28,30 72,30 83,97 17,97'], [3, '50,30 72,30 83,97 50,97'], [3, '35,10 50,1 65,10 67,33 33,33'],
+  [5, '42,12 58,12 58,26 50,31 42,26'], [6, '44,17 49,17 48,19 44,19'], [6, '51,17 56,17 56,19 52,19'], [4, '47,23 53,23 50,26'],
+  [2, '18,36 30,32 28,58 16,56'], [2, '70,34 84,26 88,34 74,44'], [7, '74,20 97,20 97,24 74,24'],
+  [5, '79,24 80,24 80,62 79,62'], [5, '93,24 94,24 94,62 93,62'], [5, '81,59 91,59 91,66 81,66'], [4, '79,66 93,66 91,81 81,81'],
+  [6, '79,81 82,81 80,91 77,91'], [6, '90,81 93,81 95,91 92,91']];
+Object.assign(ACCENTS, { rabbit: '#d9a92c', miko: '#d8402f', master: '#2c4a8a', puppet: '#d8402f' });
+Object.assign(WEAPON_ART, {
+  rabbit: [[3, '18,62 82,62 74,94 26,94'], [2, '14,56 86,56 84,64 16,64'], [0, '26,62 50,62 50,94 26,94'], [5, '52,4 62,2 70,58 60,60'], [1, '56,3 62,2 70,58 64,59']],
+  miko: [[3, '46,6 52,6 52,96 46,96'], [0, '52,10 70,18 58,26 74,34 60,42 76,50 52,44'], [1, '52,10 58,26 60,42 52,44'], [4, '42,4 56,4 56,8 42,8']],
+  master: [[0, '40,6 52,4 64,90 52,94'], [1, '46,5 52,4 64,90 58,92'], [2, '52,94 64,90 62,96'], [4, '44,20 52,18 54,26 46,28']],
+  puppet: [[3, '10,20 90,20 90,28 10,28'], [1, '46,8 54,8 54,40 46,40'], [5, '20,28 21,28 21,80 20,80'], [5, '50,40 51,40 51,86 50,86'], [5, '80,28 81,28 81,80 80,80'], [4, '14,78 26,78 26,90 14,90'], [4, '44,84 56,84 56,96 44,96'], [4, '74,78 86,78 86,90 74,90']],
+});
+
 
 // ================= FOLDBOUND — ENGINE (pure logic) =================
 let RNG = Math.random;
@@ -1307,7 +1618,9 @@ function startCombat(p, kind) {
     block: Math.round((m.startBlock || 0) * statScale(P.def)), might: m.startMight || 0, focus: m.startFocus || 0, thorns: m.thorns || 0,
     torn: m.startTorn || 0, crumpled: 0, soggy: 0, fresh: {}, cranes: Math.min(4 + (m.craneMax || 0), m.startCranes || 0), combo: 0,
     pw: { bulwark: false, barbed: !!m.flags.barbedAll, cuts: 0, kitsune: 0, lantern: 0, thousand: 0, bloodlust: 0, hide: 0, apex: 0, berserk: 0, fortress: 0 }, cheatUsed: false, over: null,
-    fury: m.startFury || 0, shuffleBlock: m.shuffleBlock || 0, mirrorUsed: false, tapeUsed: false, firstStrikeUsed: false, attacksThisTurn: 0 };
+    fury: m.startFury || 0, shuffleBlock: m.shuffleBlock || 0, mirrorUsed: false, tapeUsed: false, firstStrikeUsed: false, attacksThisTurn: 0,
+    folded: [], sealDbl: m.flags.toriiStart ? 2 : 1, friendly: 0, foldMul: 1, drankThisTurn: 0, bonusEnergyNext: 0 };
+  Object.assign(c.pw, { herbal: 0, potency: m.flags.kamiAll ? 0 : 0, flask: 0, shiki: 0, bell: 0, kami: m.flags.kamiAll ? 1 : 0, patience: 0, eye: 0, strings: 0, master: 0 });
   run.combat = c; run.screen = 'combat';
   for (const e of enemies) {
     if (m.startBleedAll) e.bleed += m.startBleedAll; if (m.startEmberAll) e.ember += m.startEmberAll;
@@ -1315,6 +1628,11 @@ function startCombat(p, kind) {
     if (run.daily === 'fortress') e.block = Math.round(e.maxHp * 0.2);
   }
   if (m.combatHeal) run.hp = Math.min(run.P.maxHp, run.hp + m.combatHeal);
+  for (const e of enemies) e.seals = {};
+  if (m.startBindAll) for (const e of enemies) applySeal(p, e, 'bind', m.startBindAll, []);
+  if (m.flags.startFold) c.folded.push(mkCard(p, 'o_mountain', m));
+  if (m.startRedirect) { const e = pick(enemies); e.redirect = true; }
+  if (m.brewStart) for (let i = 0; i < m.brewStart; i++) brewPotion(p, []);
   const fastest = Math.max(...enemies.map(e => e.spd));
   c.speed = P.spd > fastest ? 'swift' : P.spd < fastest ? 'slow' : 'even';
   c.fastest = fastest;
@@ -1326,6 +1644,7 @@ const living = c => c.enemies.filter(e => !e.dead);
 const cardDef = ci => CARDS[ci.id];
 const cardVals = ci => { const v = Object.assign({}, CARDS[ci.id].v, ci.up ? CARDS[ci.id].up : {}); if (ci.mod && ci.mod.add) for (const k in ci.mod.add) v[k] = (v[k] || 0) + ci.mod.add[k]; return v; };
 const cardCostBase = ci => Math.max(0, ((ci.up && CARDS[ci.id].upCost !== undefined) ? CARDS[ci.id].upCost : CARDS[ci.id].cost) + ((ci.mod && ci.mod.cost) || 0));
+const cardRetains = ci => !!(CARDS[ci.id].retain || (ci.mod && ci.mod.retain));
 const cardExhausts = ci => !!CARDS[ci.id].exhaust && !(ci.mod && ci.mod.noExhaust);
 function mergeCmods(into, src) {
   for (const id in src) {
@@ -1385,7 +1704,7 @@ function heroHitMul(run, kind, e) {
 function cardHitDamage(run, base, kind, e) {
   const c = run.combat || NOC;
   const b = base + (kind === 'attack' ? c.might : kind === 'spell' ? c.focus : 0);
-  return Math.max(0, Math.round(b * heroHitMul(run, kind, e)));
+  return Math.max(0, Math.round(b * heroHitMul(run, kind, e) * (c.foldMul || 1)));
 }
 function hurtEnemy(p, e, amt, ev, src) {
   if (e.dead) return 0;
@@ -1398,6 +1717,7 @@ function hurtEnemy(p, e, amt, ev, src) {
 }
 function killEnemy(p, e, ev) {
   e.dead = true; e.intent = null; ev.push({ t: 'ko', uid: e.uid });
+  if (e.seals && e.seals.exorcise) { const c = p.run.combat, n = Math.round(e.seals.exorcise * statScale(p.run.P.ink) * c.sealDbl); sealTrig(p, e, ev, 'exorcise'); for (const o of living(c)) hurtEnemy(p, o, n, ev, 'seal'); }
   if (e.boss) for (const o of living(p.run.combat)) { o.dead = true; o.hp = 0; ev.push({ t: 'ko', uid: o.uid }); }
 }
 function applyDebuff(p, e, k, n, ev) {
@@ -1412,6 +1732,7 @@ function gainBlock(run, base, isSkill, ev) {
   const { P, m } = run, c = run.combat;
   let b = base * statScale(P.def) * (1 + (m.blockPct || 0) / 100) * (run.daily === 'fortress' ? 1.3 : 1);
   if (isSkill) b *= 1 + gv(m, 'fortify') / 100;
+  if (c.foldMul) b *= c.foldMul;
   b = Math.round(b); c.block += b; ev.push({ t: 'block', side: 'h', amt: b });
   if (CUR_P) noteBest(CUR_P, 'block', c.block);
 }
@@ -1423,7 +1744,7 @@ function loseHp(p, n, ev, src) {
   if (src !== 'enemy') ev.push({ t: 'dmg', side: 'h', amt: n, blocked: 0, self: true });
   if (run.hp <= 0 && m.flags.cheatDeath && c && !c.cheatUsed) { c.cheatUsed = true; run.hp = 1; c.block += 15; ev.push({ t: 'cheat' }); }
   if (run.hp <= 0) { run.hp = src === 'self' ? 1 : 0; }
-  if (c) {
+  if (c && run.cls === 'tiger') {
     const f = 1 + (m.furyGain || 0); c.fury = (c.fury || 0) + f; ev.push({ t: 'fury', n: f });
     if (c.pw.bloodlust) { c.might += c.pw.bloodlust; ev.push({ t: 'buff', k: 'might', n: c.pw.bloodlust }); }
   }
@@ -1438,6 +1759,15 @@ function previewCard(run, ci, e) { // number shown on an enemy when targeting
   if (d.sp === 'flurry') return cardHitDamage(run, v.per * (run.combat.combo + 1), 'attack', e);
   if (d.sp === 'pounce') return cardHitDamage(run, v.dmg + v.per * (run.combat.combo + 1), 'attack', e);
   if (d.sp === 'unfold') return cardHitDamage(run, v.per * run.combat.cranes, 'spell', e);
+  if (d.fold) return 'folds';
+  if (d.sp === 'tonic') return cardHitDamage(run, v.dmg + v.per * run.potions.length, 'spell', e);
+  if (d.sp === 'lunar') return cardHitDamage(run, v.dmg, 'spell', e) + '×' + Math.max(1, run.potions.length);
+  if (d.sp === 'kagura') return cardHitDamage(run, v.dmg + v.per * sealCount(e), 'spell', e);
+  if (d.sp === 'divine') return cardHitDamage(run, v.dmgAll, 'spell', e) * (sealCount(e) ? 2 : 1);
+  if (d.sp === 'mario') return cardHitDamage(run, v.dmg, 'spell', e) * (e && e.redirect ? 2 : 1);
+  if (d.sp === 'finale') return cardHitDamage(run, v.dmg, 'spell', e) + run.combat.friendly;
+  if (d.sp === 'reveal') return run.combat.folded.length ? `${run.combat.folded.length} cards` : null;
+  if (d.sp === 'moonfall') return cardHitDamage(run, v.per * run.potions.length, 'spell', e);
   const c = run.combat, fs = run.m.flags.firstStrike3 && !c.firstStrikeUsed && d.type === 'attack' ? 3 : 1;
   if (d.sp === 'unleash') return cardHitDamage(run, v.dmg + (v.per + (run.m.unleashPlus || 0)) * (c.fury || 0), 'attack', e) * fs;
   if (d.sp === 'tfury') return cardHitDamage(run, v.dmg, 'attack', e) * fs + '×' + Math.max(1, c.fury || 0);
@@ -1474,6 +1804,10 @@ function cardText(run, ci) {
     if (k === 'per' && d.sp === 'unfold') return Math.round(v.per * heroHitMul(run, 'spell', null));
     if (k === 'per' && d.sp === 'oshield') return Math.round(v.per * statScale(run.P.def));
     if (k === 'heal') return Math.round(v.heal * statScale(run.P.def));
+    if (['bind', 'spirit', 'exorcise', 'bindAll', 'spiritAll', 'leech'].includes(k)) return Math.round(v[k] * (1 + (m.sealPct || 0) / 100) * statScale(run.P.ink) * (run.combat && run.combat.pw.kami ? 1.5 : 1));
+    if (k === 'per' && (d.sp === 'tonic' || d.sp === 'kagura')) return Math.round(v.per * heroHitMul(run, 'spell', null));
+    if (k === 'per' && d.sp === 'moonfall') return Math.round(v.per * heroHitMul(run, 'spell', null));
+    if (k === 'bonus') return v.bonus + (m.revealPlus || 0) + (run.combat ? run.combat.pw.eye || 0 : 0);
     if (k === 'n' && (d.pw === 'cuts' || d.pw === 'kitsune')) return Math.round(v.n * statScale(run.P.atk));
     return v[k];
   });
@@ -1500,7 +1834,14 @@ function startTurn(p) {
   if (m.craneBlock && c.cranes) { c.block += Math.round(m.craneBlock * c.cranes * statScale(run.P.def)); }
   if (c.pw.lantern) for (const e of living(c)) applyDebuff(p, e, 'ember', c.pw.lantern, ev);
   ev.push(...drawCards(c, Math.max(0, n)));
-  for (const e of living(c)) rollIntent(c, e);
+  for (const e of living(c)) { rollIntent(c, e); e.redirect = e.redirect && c.turn === 1 ? e.redirect : false; e.cut = false; e.dbl = false; }
+  if (c.turn > 1) c.sealDbl = 1;
+  c.drankThisTurn = 0; c.friendlyThisTurn = false;
+  if (c.bonusEnergyNext) { c.energy += c.bonusEnergyNext; ev.push({ t: 'energy', n: c.bonusEnergyNext }); c.bonusEnergyNext = 0; }
+  const flask = (c.pw.flask || 0) + (m.flags.flaskAll ? 1 : 0); for (let i = 0; i < flask; i++) brewPotion(p, ev);
+  if (c.pw.shiki) { const L = living(c); if (L.length) applySeal(p, pick(L), 'bind', c.pw.shiki, ev); }
+  const pulls = (c.pw.master || 0) + (m.flags.masterAll ? 1 : 0);
+  for (let i = 0; i < pulls; i++) { const L = living(c).filter(e => { const mv = moveOf(e); return mv && mv.t === 'attack' && !e.redirect; }); if (L.length) { const e = pick(L); e.redirect = true; ev.push({ t: 'string', uid: e.uid, k: 'redirect' }); } }
   c.phase = 'player';
   return ev;
 }
@@ -1530,12 +1871,14 @@ function enemyHit(run, e, mv) {
   if (mv.kind === 'phys' && m.physRed) d *= 1 - m.physRed / 100;
   if (run.daily === 'glass') d *= 1.4;
   if (run.daily === 'relics') d *= 1.2;
+  if (e.cut) d *= 0.5;
   return Math.max(1, Math.round(d));
 }
 function intentInfo(run, e) {
   const mv = moveOf(e); if (!mv) return null;
   const o = { t: mv.t, n: mv.n, kind: mv.kind, big: !!mv.needsCharge };
-  if (mv.t === 'attack') { o.dmg = enemyHit(run, e, mv); o.hits = mv.hits || 1; o.text = `${mv.n}: ${o.dmg}${o.hits > 1 ? '×' + o.hits : ''} ${mv.kind === 'ink' ? 'ink' : 'physical'} damage`; if (mv.debuff) o.text += ' + ' + Object.keys(mv.debuff).join(', '); }
+  if (mv.t === 'attack' && e.redirect) { o.redirect = true; o.dmg = redirectDmg(run, e, mv); o.hits = mv.hits || 1; o.text = `${mv.n}: redirected — hits another enemy for ${o.dmg}${o.hits > 1 ? '×' + o.hits : ''}`; }
+  else if (mv.t === 'attack') { o.dmg = enemyHit(run, e, mv); o.hits = mv.hits || 1; o.text = `${mv.n}: ${o.dmg}${o.hits > 1 ? '×' + o.hits : ''} ${mv.kind === 'ink' ? 'ink' : 'physical'} damage`; if (mv.debuff) o.text += ' + ' + Object.keys(mv.debuff).join(', '); }
   else if (mv.t === 'block') { o.amt = Math.round(mv.p * e.dmgMul); o.text = `${mv.n}: gains ${o.amt} Block`; }
   else if (mv.t === 'buff') o.text = `${mv.n}: +${mv.p} Might`;
   else if (mv.t === 'debuff') o.text = `${mv.n}: ${Object.entries(mv.debuff).map(([k, v]) => v + ' ' + k).join(', ')}`;
@@ -1545,7 +1888,7 @@ function intentInfo(run, e) {
   return o;
 }
 function incomingTotal(run) {
-  let t = 0; for (const e of living(run.combat)) { const i = intentInfo(run, e); if (i && i.t === 'attack') t += i.dmg * i.hits; } return t;
+  let t = 0; for (const e of living(run.combat)) { const i = intentInfo(run, e); if (i && i.t === 'attack' && !i.redirect) t += i.dmg * i.hits; } return t;
 }
 
 // ---- playing cards ----
@@ -1554,6 +1897,10 @@ function canPlay(run, hi) {
   const d = cardDef(ci);
   if (cardCost(c, ci, run.m) > c.energy) return false;
   if (d.sp === 'unfold' && !c.cranes) return false;
+  if (d.sp === 'volatile' && !run.potions.length) return false;
+  if (d.sp === 'mix' && run.potions.length < 2) return false;
+  if (d.sp === 'batch' && (!run.potions.length || run.potions.length >= potSlots(run))) return false;
+  if (d.sp === 'reveal' && !c.folded.length) return false;
   return true;
 }
 
@@ -1569,6 +1916,12 @@ function playCard(p, hi, targetUid) {
   c.hand.splice(hi, 1);
   c.firstCardDone = true;
   const v0 = cardVals(ci);
+  if (d.fold && !c.revealing) {
+    c.folded.push(ci); ev.push({ t: 'fold', name: d.name, n: c.folded.length });
+    c.combo++; c.cardsThisTurn++;
+    if (d.type === 'spell') c.spellsThisTurn++;
+    checkEnd(p, ev); return ev;
+  }
   if (v0.selfDmg) loseHp(p, v0.selfDmg, ev, 'self');
   if (v0.fury) { c.fury += v0.fury; ev.push({ t: 'fury', n: v0.fury }); }
   let times = 1;
@@ -1609,6 +1962,36 @@ function resolveCard(p, ci, target, ev) {
     dealt += hurtEnemy(p, e, dmg, ev, d.type); hitList.add(e);
   };
   if (v.block) gainBlock(run, v.block, d.type === 'skill', ev);
+  // ---- Moon Rabbit ----
+  if (d.sp === 'volatile') { run.potions.shift(); ev.push({ t: 'smash' }); }
+  if (d.sp === 'mix' && run.potions.length >= 2) { run.potions.splice(0, 2); run.potions.unshift('elixir'); ev.push({ t: 'brew', id: 'elixir' }); }
+  if (d.sp === 'batch' && run.potions.length && run.potions.length < potSlots(run)) { run.potions.push(run.potions[0]); ev.push({ t: 'brew', id: run.potions[0] }); }
+  if (d.sp === 'fill') while (run.potions.length < potSlots(run)) brewPotion(p, ev);
+  if (d.sp === 'tonic') hit(target, v.dmg + v.per * run.potions.length);
+  if (d.sp === 'lunar') { const n = Math.max(1, run.potions.length); for (let i = 0; i < n; i++) { if (target.dead) { const L = living(c); if (!L.length) break; target = pick(L); } hit(target, v.dmg); } }
+  if (d.sp === 'moonfall') { let n = 0; while (run.potions.length) { const id = run.potions[0]; const tg = POTIONS[id].tgt === 'enemy' ? (living(c)[0] || null) : null; drinkPotion(p, 0, tg, ev); n++; } for (const e of living(c)) hit(e, v.per * n); }
+  if (v.brew) for (let i = 0; i < v.brew; i++) brewPotion(p, ev);
+  // ---- Shrine Maiden ----
+  if (d.sp === 'purify') { c.torn = 0; c.crumpled = 0; c.soggy = 0; ev.push({ t: 'buff', k: 'purified', n: 1 }); }
+  if (d.sp === 'torii') { c.sealDbl = 2; ev.push({ t: 'buff', k: 'seals ×2', n: 1 }); }
+  if (d.sp === 'kagura') hit(target, v.dmg + v.per * sealCount(target));
+  if (d.sp === 'divine') for (const e of living(c)) hit(e, v.dmgAll, sealCount(e) ? 2 : 1);
+  if (target) for (const k of ['bind', 'leech', 'spirit', 'exorcise']) if (v[k]) applySeal(p, target, k, v[k], ev);
+  if (target && v.steal) applySeal(p, target, 'steal', 1, ev);
+  for (const e of living(c)) { if (v.bindAll) applySeal(p, e, 'bind', v.bindAll, ev); if (v.spiritAll) applySeal(p, e, 'spirit', v.spiritAll, ev); }
+  // ---- Folding Master ----
+  if (d.sp === 'reveal') revealFolds(p, v.bonus, target, ev);
+  if (d.sp === 'foldrand') { const opts = c.hand.filter(x => x !== ci); if (opts.length) { const x = pick(opts); c.hand.splice(c.hand.indexOf(x), 1); c.folded.push(x); ev.push({ t: 'fold', name: CARDS[x.id].name, n: c.folded.length }); } }
+  if (d.sp === 'pleat') gainBlock(run, v.per * c.folded.length, true, ev);
+  if (d.sp === 'prelim' && c.folded.length >= 3) { c.energy++; ev.push({ t: 'energy', n: 1 }); }
+  // ---- Ink Puppeteer ----
+  if (target && v.redirect) { target.redirect = true; ev.push({ t: 'string', uid: target.uid, k: 'redirect' }); }
+  if (target && v.cut) { target.cut = true; ev.push({ t: 'string', uid: target.uid, k: 'cut' }); }
+  if (v.redirectAll) for (const e of living(c)) { e.redirect = true; if (d.sp === 'guignol') e.dbl = true; ev.push({ t: 'string', uid: e.uid, k: 'redirect' }); }
+  if (d.sp === 'tangle') { const L = living(c).filter(e => { const mv = moveOf(e); return mv && mv.t === 'attack' && !e.redirect; }); if (L.length) { const e = pick(L); e.redirect = true; ev.push({ t: 'string', uid: e.uid, k: 'redirect' }); } }
+  if (d.sp === 'snarl' && target) { target.charged = false; const mv = moveOf(target); if (mv && (mv.needsCharge || mv.t === 'charge')) rollIntent(c, target); ev.push({ t: 'string', uid: target.uid, k: 'snarl' }); }
+  if (d.sp === 'mario') hit(target, v.dmg, target && target.redirect ? 2 : 1);
+  if (d.sp === 'finale') hit(target, v.dmg + Math.floor(c.friendly * (v.mul || 1)) / Math.max(0.01, heroHitMul(run, 'spell', target)));
   // specials that come first
   if (d.sp === 'sunder' && target) { target.block = 0; }
   if (d.sp === 'shieldSlam' && target) { const dmg = Math.round(c.block * (target.torn ? 1.5 : 1)); dealt += hurtEnemy(p, target, dmg, ev, 'attack'); hitList.add(target); }
@@ -1629,7 +2012,7 @@ function resolveCard(p, ci, target, ev) {
   if (d.sp === 'heron') { if (v.crane) { const max = 4 + (m.craneMax || 0); c.cranes = Math.min(max, c.cranes + v.crane); ev.push({ t: 'crane', n: v.crane }); } craneStrikes(p, ev, 1); }
   if (d.sp === 'storm') for (let i = 0; i < v.hits; i++) { const e = living(c); if (!e.length) break; hit(pick(e), v.dmg); }
   if (v.dmg !== undefined && (!d.sp || d.sp === 'sunder')) for (let i = 0; i < (v.hits || 1); i++) hit(target, v.dmg);
-  if (v.dmgAll !== undefined) for (const e of living(c)) hit(e, v.dmgAll);
+  if (v.dmgAll !== undefined && d.sp !== 'divine') for (const e of living(c)) hit(e, v.dmgAll);
   // support gems on attacks / spells
   if (isAtk && hitList.size) {
     if (gemOn(m, 'multistrike')) for (const e of [...hitList]) if (!e.dead) hit(e, (v.dmg || v.dmgAll || v.per || 4), gv(m, 'multistrike') / 100);
@@ -1656,7 +2039,7 @@ function resolveCard(p, ci, target, ev) {
   if (v.crane && d.sp !== 'heron') { const max = 4 + (m.craneMax || 0); const n = Math.min(v.crane, max - c.cranes); if (n > 0) { c.cranes += n; ev.push({ t: 'crane', n }); } }
   if (v.heal) healHero(run, v.heal * statScale(run.P.def), ev);
   noteBest(p, 'cranes', c.cranes);
-  if (d.pw) { if (d.pw === 'bulwark') c.pw.bulwark = true; else if (d.pw === 'barbed') c.pw.barbed = true; else if (d.pw === 'thousand') c.pw.thousand++; else c.pw[d.pw] += v.n; ev.push({ t: 'buff', k: d.pw, n: 1 }); }
+  if (d.pw) { if (d.pw === 'bulwark') c.pw.bulwark = true; else if (d.pw === 'barbed') c.pw.barbed = true; else if (d.pw === 'thousand') c.pw.thousand++; else c.pw[d.pw] = (c.pw[d.pw] || 0) + (v.n || 1); ev.push({ t: 'buff', k: d.pw, n: 1 }); }
 }
 function applyDebuffRaw(e, k, n, ev) { if (n > 0) { e[k] += n; ev.push({ t: 'debuff', uid: e.uid, k, n }); } }
 
@@ -1680,14 +2063,16 @@ function endTurn(p) {
   // end-of-turn hero effects
   const g0 = [];
   craneStrikes(p, g0, m.flags.craneTwice ? 2 : 1);
+  const fb = (c.pw.patience || 0) + (m.foldBlock || 0);
+  if (fb && c.folded.length) { const b = Math.round(fb * c.folded.length * statScale(run.P.def)); c.block += b; g0.push({ t: 'block', side: 'h', amt: b }); }
   if (c.pw.fortress && c.block > 0) { const dmg = Math.round(c.block * 0.5 * c.pw.fortress); for (const e of living(c)) hurtEnemy(p, e, dmg, g0, 'fortress'); }
   if (c.pw.kitsune) { const L = living(c); if (L.length) { const e = pick(L); g0.push({ t: 'spirit', uid: e.uid }); hurtEnemy(p, e, Math.round(c.pw.kitsune * heroHitMul(run, 'atk', e)), g0, 'spirit'); } }
   if (m.flags.hail && c.cardsThisTurn >= 5) for (const e of living(c)) hurtEnemy(p, e, Math.round(8 * heroHitMul(run, 'atk', e)), g0, 'hail');
-  c.discard.push(...c.hand.filter(x => !(x.mod && x.mod.retain))); c.hand = c.hand.filter(x => x.mod && x.mod.retain);
+  c.discard.push(...c.hand.filter(x => !cardRetains(x))); c.hand = c.hand.filter(cardRetains);
   checkEnd(p, g0);
   groups.push(g0);
   if (c.over) return groups;
-  c.fresh = {};
+  c.fresh = {}; c.sealTurn = 0;
   for (const e of c.enemies.slice()) {
     if (e.dead || c.over) continue;
     const g = [];
@@ -1711,8 +2096,28 @@ function enemyAct(p, e, ev) {
   const run = p.run, c = run.combat, m = run.m, mv = moveOf(e);
   if (!mv) return;
   ev.push({ t: 'act', uid: e.uid, name: mv.n });
+  const S = e.seals || {}, sc = statScale(run.P.ink) * c.sealDbl;
+  if (mv.t === 'attack' && S.bind && !m.flags.bindEveryHit) { sealTrig(p, e, ev, 'bind'); hurtEnemy(p, e, Math.round(S.bind * sc), ev, 'seal'); if (e.dead) { checkEnd(p, ev); return; } }
+  if (mv.t === 'attack' && S.leech) { sealTrig(p, e, ev, 'leech'); healHero(run, (S.leech + (m.leechPlus || 0)) * sc, ev); }
+  if (mv.t !== 'attack' && S.spirit) { sealTrig(p, e, ev, 'spirit'); hurtEnemy(p, e, Math.round(S.spirit * sc), ev, 'seal'); if (e.dead) { checkEnd(p, ev); return; } }
+  if (mv.t === 'attack' && e.redirect) {
+    const others = living(c).filter(x => x !== e), victim = others.length ? pick(others) : e;
+    ev.push({ t: 'redirectHit', uid: e.uid, to: victim.uid });
+    for (let h = 0; h < (mv.hits || 1); h++) {
+      if (victim.dead) break;
+      const dmg = redirectDmg(run, e, mv);
+      const dealt = hurtEnemy(p, victim, dmg, ev, 'redirect'); c.friendly += dealt; noteBest(p, 'friendly', c.friendly);
+      if (m.redirectTorn && !victim.dead) applyDebuff(p, victim, 'torn', m.redirectTorn, ev);
+      if (c.pw.strings) { const b = Math.round(c.pw.strings * statScale(run.P.def)); c.block += b; ev.push({ t: 'block', side: 'h', amt: b }); }
+      if (m.flags.ovation && !c.friendlyThisTurn) { c.friendlyThisTurn = true; c.bonusEnergyNext++; }
+    }
+    e.redirect = false; e.dbl = false; e.cut = false;
+    if (mv.needsCharge) e.charged = false;
+    checkEnd(p, ev); return;
+  }
   if (mv.t === 'attack') {
     for (let h = 0; h < (mv.hits || 1); h++) {
+      if (S.bind && m.flags.bindEveryHit) { sealTrig(p, e, ev, 'bind'); hurtEnemy(p, e, Math.round(S.bind * sc), ev, 'seal'); if (e.dead) break; }
       let d = enemyHit(run, e, mv), blocked = Math.min(c.block, d);
       c.block -= blocked; d -= blocked;
       const lost = d > 0 ? loseHp(p, d, ev, 'enemy') : 0;
@@ -1723,7 +2128,8 @@ function enemyAct(p, e, ev) {
     }
     if (mv.needsCharge) e.charged = false;
     if (mv.debuff && run.hp > 0) applyHeroDebuff(c, mv.debuff, ev);
-  } else if (mv.t === 'block') { const b = Math.round(mv.p * e.dmgMul); e.block += b; ev.push({ t: 'block', side: 'e', uid: e.uid, amt: b }); }
+    e.cut = false;
+  } else if (mv.t === 'block') { const b = Math.round(mv.p * e.dmgMul); if (S.steal) { sealTrig(p, e, ev, 'steal'); c.block += b; ev.push({ t: 'block', side: 'h', amt: b }); } else { e.block += b; ev.push({ t: 'block', side: 'e', uid: e.uid, amt: b }); } }
   else if (mv.t === 'buff') { e.might += mv.p; ev.push({ t: 'ebuff', uid: e.uid, n: mv.p }); }
   else if (mv.t === 'debuff') applyHeroDebuff(c, mv.debuff, ev);
   else if (mv.t === 'heal') { const L = living(c); const t = L.reduce((a, b) => a.hp / a.maxHp <= b.hp / b.maxHp ? a : b); const a = Math.min(t.maxHp - t.hp, Math.round(mv.p * e.hpMul)); t.hp += a; ev.push({ t: 'heal', side: 'e', uid: t.uid, amt: a }); }
@@ -1769,7 +2175,7 @@ function winCombat(p) {
   const gx = kind === 'boss' ? 4 : kind === 'elite' ? 2 : 1;
   for (const g of hero.gems) p.gemXp[g] = (p.gemXp[g] || 0) + gx;
   // potions and relics
-  if (RNG() < (kind === 'elite' ? 0.6 : kind === 'boss' ? 0 : 0.35) || (kind === 'elite' && run.daily === 'wealth')) { const pt = pick(Object.keys(POTIONS)); if (addPotion(run, pt)) R.potion = pt; }
+  if (RNG() < (kind === 'elite' ? 0.6 : kind === 'boss' ? 0 : 0.35) || (kind === 'elite' && run.daily === 'wealth')) { const pt = pick(POT_POOL); if (addPotion(run, pt)) R.potion = pt; }
   if (kind === 'elite') { const r = randomRelic(run); if (r) { gainRelic(p, r); R.relic = r; } }
   if (kind === 'elite' && RNG() < 0.2) { const it = genSetItem(p, c.lvl); addItem(p, it); R.setItem = it; run.log.items.push(it.name); }
   if (kind === 'elite' || kind === 'boss') {
@@ -1816,20 +2222,82 @@ function usePotion(p, i, targetUid) {
   const Pt = POTIONS[id], fx = Pt.fx, ev = [{ t: 'potion', name: Pt.name }];
   let target = null;
   if (Pt.tgt === 'enemy') { target = c.enemies.find(e => e.uid === targetUid && !e.dead); if (!target) return null; }
-  run.potions.splice(i, 1); p.stats.potions = (p.stats.potions || 0) + 1; CUR_P = p;
-  if (fx.block) gainBlock(run, fx.block, false, ev);
-  if (fx.dmg) hurtEnemy(p, target, Math.round(fx.dmg * heroHitMul(run, 'ink', target)), ev, 'potion');
-  if (fx.dmgAll) for (const e of living(c)) hurtEnemy(p, e, Math.round(fx.dmgAll * heroHitMul(run, 'atk', e)), ev, 'potion');
-  if (fx.healPct) healHero(run, run.P.maxHp * fx.healPct / 100, ev);
-  if (fx.might) { c.might += fx.might; ev.push({ t: 'buff', k: 'might', n: fx.might }); }
-  if (fx.focus) { c.focus += fx.focus; ev.push({ t: 'buff', k: 'focus', n: fx.focus }); }
-  if (fx.energy) { c.energy += fx.energy; ev.push({ t: 'energy', n: fx.energy }); }
-  if (fx.draw) ev.push(...drawCards(c, fx.draw));
-  if (fx.bleed && target) applyDebuff(p, target, 'bleed', fx.bleed, ev);
-  if (fx.crane) { const max = 4 + (run.m.craneMax || 0); const n = Math.min(fx.crane, max - c.cranes); if (n > 0) { c.cranes += n; ev.push({ t: 'crane', n }); } noteBest(p, 'cranes', c.cranes); }
-  if (fx.tornAll) for (const e of living(c)) applyDebuff(p, e, 'torn', fx.tornAll, ev);
+  CUR_P = p;
+  drinkPotion(p, i, target, ev);
   checkEnd(p, ev);
   return ev;
+}
+function drinkPotion(p, i, target, ev) {
+  const run = p.run, c = run.combat, m = run.m, id = run.potions[i], fx = POTIONS[id].fx;
+  run.potions.splice(i, 1); p.stats.potions = (p.stats.potions || 0) + 1;
+  const k = 1 + (m.potPct || 0) / 100 + (c.pw.potency ? 0.5 : 0), r = x => Math.round(x * k);
+  if (fx.block) gainBlock(run, r(fx.block), false, ev);
+  if (fx.dmg && target && !target.dead) hurtEnemy(p, target, Math.round(r(fx.dmg) * heroHitMul(run, 'ink', target)), ev, 'potion');
+  if (fx.dmgAll) for (const e of living(c)) hurtEnemy(p, e, Math.round(r(fx.dmgAll) * heroHitMul(run, 'atk', e)), ev, 'potion');
+  if (fx.healPct) healHero(run, run.P.maxHp * r(fx.healPct) / 100, ev);
+  if (fx.might) { c.might += r(fx.might); ev.push({ t: 'buff', k: 'might', n: r(fx.might) }); }
+  if (fx.focus) { c.focus += r(fx.focus); ev.push({ t: 'buff', k: 'focus', n: r(fx.focus) }); }
+  if (fx.energy) { c.energy += fx.energy; ev.push({ t: 'energy', n: fx.energy }); }
+  if (fx.draw) ev.push(...drawCards(c, fx.draw));
+  if (fx.bleed && target && !target.dead) applyDebuff(p, target, 'bleed', r(fx.bleed), ev);
+  if (fx.crane) { const max = 4 + (run.m.craneMax || 0); const n = Math.min(fx.crane, max - c.cranes); if (n > 0) { c.cranes += n; ev.push({ t: 'crane', n }); } noteBest(p, 'cranes', c.cranes); }
+  if (fx.tornAll) for (const e of living(c)) applyDebuff(p, e, 'torn', r(fx.tornAll), ev);
+  c.drankThisTurn = (c.drankThisTurn || 0) + 1; noteBest(p, 'drink', c.drankThisTurn);
+  const hb = (c.pw.herbal || 0) + (m.flags.drinkBlock ? 8 : 0); if (hb) gainBlock(run, hb, false, ev);
+  if (m.drinkHeal) healHero(run, m.drinkHeal, ev);
+}
+function brewPotion(p, ev, id) {
+  const run = p.run, c = run.combat;
+  id = id || pick(POT_POOL);
+  if (run.potions.length < potSlots(run)) { run.potions.push(id); ev.push({ t: 'brew', id }); return true; }
+  if (run.m.flags.spillBoom && c) { ev.push({ t: 'spill', boom: true }); for (const e of living(c)) hurtEnemy(p, e, Math.round(8 * heroHitMul(run, 'ink', e)), ev, 'potion'); }
+  else if (c) { ev.push({ t: 'spill' }); gainBlock(run, 4, false, ev); }
+  return false;
+}
+// ---------- seals ----------
+function applySeal(p, e, k, n, ev) {
+  if (!e || e.dead) return; const run = p.run, c = run.combat, m = run.m;
+  e.seals = e.seals || {};
+  if (k === 'steal') { e.seals.steal = 1; ev.push({ t: 'seal', uid: e.uid, k, n: 1 }); return; }
+  const mult = 1 + (m.sealPct || 0) / 100 + (c && c.pw.kami ? 0.5 : 0);
+  const v = Math.round(n * mult); e.seals[k] = (e.seals[k] || 0) + v; ev.push({ t: 'seal', uid: e.uid, k, n: v });
+}
+function sealCount(e) { return e && e.seals ? Object.values(e.seals).filter(x => x > 0).length : 0; }
+function sealTrig(p, e, ev, k) {
+  const run = p.run, c = run.combat, m = run.m;
+  c.sealTurn = (c.sealTurn || 0) + 1; noteBest(p, 'seals', c.sealTurn);
+  ev.push({ t: 'sealTrig', uid: e.uid, k });
+  const b = (c.pw.bell || 0) + (m.sealBlock || 0); if (b) { const amt = Math.round(b * statScale(run.P.def)); c.block += amt; ev.push({ t: 'block', side: 'h', amt }); }
+}
+// ---------- folding ----------
+function revealFolds(p, bonus, target, ev) {
+  const run = p.run, c = run.combat, m = run.m;
+  const cards = c.folded.splice(0); const n = cards.length; if (!n) return;
+  const per = (bonus + (m.revealPlus || 0) + (c.pw.eye || 0)) / 100;
+  c.revealing = true;
+  ev.push({ t: 'reveal', n });
+  cards.forEach((ci, idx) => {
+    if (!living(c).length) { c.discard.push(ci); return; }
+    c.foldMul = (1 + per * (n - 1)) * (1 + (m.foldPct || 0) / 100);
+    const d = CARDS[ci.id];
+    let tg = d.tgt === 'enemy' ? (target && !target.dead ? target : pick(living(c))) : null;
+    ev.push({ t: 'unfoldOne', name: d.name });
+    resolveCard(p, ci, tg, ev);
+    if (idx === 0 && m.flags.foldEcho && living(c).length) { tg = d.tgt === 'enemy' ? (tg && !tg.dead ? tg : pick(living(c))) : null; resolveCard(p, ci, tg, ev); }
+    if (cardExhausts(ci)) c.exhaust.push(ci); else c.discard.push(ci);
+  });
+  c.foldMul = 1; c.revealing = false;
+  noteBest(p, 'reveal', n);
+  if (m.flags.revealEnergy && n >= 3) { const e = Math.floor(n / 3); c.energy += e; ev.push({ t: 'energy', n: e }); }
+}
+// ---------- strings ----------
+function redirectDmg(run, e, mv) {
+  let d = (mv.p + e.might) * e.dmgMul;
+  if (e.crumpled > 0) d *= 0.75;
+  if (e.cut) d *= 0.5;
+  if (e.dbl) d *= 2;
+  d *= 0.75 * (1 + (run.m.friendlyPct || 0) / 100);
+  return Math.max(1, Math.round(d));
 }
 function discardPotion(run, i) { run.potions.splice(i, 1); }
 
@@ -1841,7 +2309,7 @@ function genShop(p) {
   markSeen(p, cards.map(x => x.id));
   return { kind: 'shop', cards, gem: { id: pick(Object.keys(GEMS)), price: Math.round(200 * pm), sold: false }, heal: { price: Math.round(35 * pm), sold: false }, remove: { price: run.removeCost, sold: false },
     relic: rl ? { id: rl, price: Math.round(({ common: 110, uncommon: 160, rare: 240 })[RELICS[rl].rar] * pm), sold: false } : null,
-    pots: shuffle(Object.keys(POTIONS)).slice(0, 2).map(id => ({ id, price: Math.round(45 * pm), sold: false })) };
+    pots: shuffle(POT_POOL).slice(0, 2).map(id => ({ id, price: Math.round(45 * pm), sold: false })) };
 }
 function shopBuy(p, what, idx) {
   const run = p.run, s = run.pending;
@@ -1892,6 +2360,8 @@ function achDone(p, id) {
     case 'daily': return !!b.daily; case 'collect40': return Object.keys(p.coll || {}).length >= 40;
     case 'lvl10': return maxL >= 10; case 'lvl20': return maxL >= 20; case 'lvl30': return maxL >= 30;
     case 'allfour': return Object.keys(CLASSES).every(c => (p.stats.winsBy || {})[c]);
+    case 'brewmaster': return (b.drink || 0) >= 3; case 'sealmaster': return (b.seals || 0) >= 6;
+    case 'origamist': return (b.reveal || 0) >= 6; case 'puppeteer': return (b.friendly || 0) >= 40;
   }
   return false;
 }
@@ -1932,6 +2402,13 @@ function botTurn(p) {
       if (v.selfDmg) s -= run.hp < run.P.maxHp * 0.3 ? 30 : v.selfDmg;
       if (d.sp === 'unleash' || d.sp === 'tfury') s += (c.fury || 0) * 4 - 6;
       if (v.fury) s += 5;
+      if (v.brew) s += run.potions.length < potSlots(run) ? 12 : 2;
+      if (d.sp === 'mix' || d.sp === 'batch' || d.sp === 'fill') s += 10;
+      if (d.sp === 'volatile' || d.sp === 'moonfall') s += 14;
+      if (v.bind || v.spirit || v.leech || v.exorcise || v.bindAll || v.spiritAll || v.steal) s += 12;
+      if (d.fold) s += 8 + c.folded.length;
+      if (d.sp === 'reveal') s += c.folded.length >= 3 ? 40 : c.folded.length * 6 - 4;
+      if (v.redirect || v.cut || v.redirectAll || d.sp === 'tangle' || d.sp === 'snarl') { const big = living(c).some(e => { const i = intentInfo(run, e); return i && i.t === 'attack' && !i.redirect && i.dmg * i.hits >= 8; }); s += big ? 30 : 2; }
       if (d.sp === 'unfold' && c.cranes < 3) s -= 20;
       if (d.sp === 'shieldSlam' && c.block < 8) s -= 15;
       s = s / Math.max(0.6, cost);
@@ -1940,7 +2417,10 @@ function botTurn(p) {
     if (best === null || bs <= 0) break;
     const d = cardDef(c.hand[best]);
     let tgt = null;
-    if (d.tgt === 'enemy') { const L = living(c); tgt = L.reduce((a, b) => (a.hp < b.hp ? a : b)).uid; }
+    if (d.tgt === 'enemy') { const L = living(c); let pickE = L.reduce((a, b) => (a.hp < b.hp ? a : b));
+      const v = cardVals(c.hand[best]);
+      if (v.redirect || v.cut || d.sp === 'snarl') { const A = L.filter(e => { const i = intentInfo(run, e); return i && (i.t === 'attack' || i.t === 'charge') && !e.redirect; }); if (A.length) pickE = A.reduce((a, b) => { const ia = intentInfo(run, a), ib = intentInfo(run, b); return ((ia.dmg || 0) * (ia.hits || 1)) >= ((ib.dmg || 0) * (ib.hits || 1)) ? a : b; }); }
+      tgt = pickE.uid; }
     if (!playCard(p, best, tgt)) break;
   }
 }
@@ -1949,6 +2429,8 @@ function simCombatLoop(p) {
   let g = 0;
   while (run.combat && !run.combat.over && g++ < 80) {
     const c = run.combat;
+    while (run.potions.length && run.potions.length >= potSlots(run) && !c.over) { const Pt = POTIONS[run.potions[0]]; usePotion(p, 0, Pt.tgt === 'enemy' ? living(c)[0].uid : null); }
+    if (c.over) break;
     if (run.potions.length && (run.hp < run.P.maxHp * 0.35 || (c.turn === 1 && c.kind !== 'normal' && c.kind !== 'first'))) {
       const i = 0, Pt = POTIONS[run.potions[i]]; usePotion(p, i, Pt.tgt === 'enemy' ? living(c)[0].uid : null);
     }
@@ -1962,7 +2444,7 @@ function simCombatLoop(p) {
 (() => {
 const $app = document.getElementById('app'), $fx = document.getElementById('fx');
 const KEY = 'foldbound.v1';
-const VERSION = '2026-12-06 · build 7';
+const VERSION = '2026-12-06 · build 9';
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }, del() { try { localStorage.removeItem(KEY); } catch (e) {} } };
 let P = store.get();
 if (!P || P.v !== 1) P = null; else { try { migrate(P); } catch (e) { console.error(e); } }
@@ -2037,7 +2519,7 @@ function vTitle() {
   return `<div class="scr" style="display:flex;flex-direction:column;justify-content:center">
     <div class="disp" style="font-size:clamp(46px,15vw,70px);line-height:.95;color:var(--red)">Fold&shy;bound</div>
     <p class="mute" style="font-size:16px;margin:8px 0 0">A paper deck-building RPG. Fold a hero, build a deck, temper a blade.</p>
-    <div class="title-art four">${heroArt('knight')}${heroArt('crane')}${heroArt('fox')}${heroArt('tiger')}</div>
+    <div class="title-art eight">${Object.keys(CLASSES).map(c => heroArt(c)).join('')}</div>
     <button class="btn red" data-a="${P ? 'tohub' : 'newgame'}">${P ? 'Continue' : 'Begin'}</button>
     <button class="btn" data-a="howto">How to play</button>
     <button class="btn" data-a="savesheet">${P ? 'Move save · export or import' : 'Import a save'}</button>
@@ -2050,7 +2532,7 @@ function vHub() {
   const tp = talentPoints(P, P.active).free;
   const body = { adv: vAdv, hero: vHero, tal: vTal, gear: vGear, forge: vForge, codex: vCodex }[ui.tab]();
   return `<div class="top"><div class="t">Paper Village</div><button class="ib" data-a="menu" aria-label="Menu">☰</button></div>
-    <div class="heroes">${Object.keys(CLASSES).map(c => { const h = P.heroes[c]; return `<button class="hpick ${P.active === c ? 'on' : ''}" data-a="pickhero" data-c="${c}"><span class="a">${heroArt(c)}</span><b>${CLASSES[c].short}</b><span>Lv ${h.level}</span></button>`; }).join('')}</div>
+    <div class="heroes" id="heroes">${Object.keys(CLASSES).map(c => { const h = P.heroes[c]; return `<button class="hpick ${P.active === c ? 'on' : ''}" data-a="pickhero" data-c="${c}"><span class="a">${heroArt(c)}</span><b>${CLASSES[c].short}</b><span>Lv ${h.level}</span></button>`; }).join('')}</div>
     <div style="padding:8px 14px 0">${curHTML()}</div>
     <div class="scr" id="hubscr">${body}</div>
     <nav class="tabs">${tabs.map(([k, n]) => `<button class="${ui.tab === k ? 'on' : ''}" data-a="tab" data-t="${k}"><span class="ti">${ICON[k]}${k === 'tal' && tp > 0 ? `<span class="badge">${tp}</span>` : ''}</span>${n}</button>`).join('')}</nav>`;
@@ -2202,10 +2684,14 @@ function vMap() {
 function statusPills(o, isHero) {
   const keys = isHero ? ['fury', 'might', 'focus', 'thorns', 'torn', 'crumpled', 'soggy'] : ['might', 'bleed', 'ember', 'torn', 'crumpled'];
   const L = { might: 'Might', focus: 'Focus', thorns: 'Thorns', torn: 'Torn', crumpled: 'Crumpled', soggy: 'Soggy', bleed: 'Bleed', ember: 'Ember', fury: 'Fury' };
-  return keys.filter(k => o[k] > 0).map(k => `<span class="st ${k}">${L[k]} ${o[k]}</span>`).join('');
+  let s = keys.filter(k => o[k] > 0).map(k => `<span class="st ${k}">${L[k]} ${o[k]}</span>`).join('');
+  if (!isHero && o.seals) { const SL = { bind: 'Bind', leech: 'Leech', spirit: 'Spirit', exorcise: 'Exorcise', steal: 'Ward' }; for (const k in o.seals) if (o.seals[k] > 0) s += `<span class="st seal">${SL[k]}${k === 'steal' ? '' : ' ' + o.seals[k]}</span>`; }
+  if (!isHero && o.cut) s += '<span class="st cut">Cut</span>';
+  return s;
 }
 function intentHTML(run, e) {
   const i = intentInfo(run, e); if (!i) return '<span class="intent">&nbsp;</span>';
+  if (i.t === 'attack' && i.redirect) return `<span class="intent redir">↪ ${i.dmg}${i.hits > 1 ? '×' + i.hits : ''} ally</span>`;
   if (i.t === 'attack') return `<span class="intent ${i.big ? 'big' : i.kind === 'ink' ? 'ink' : 'atk'}">${i.kind === 'ink' ? '◆' : '▲'} ${i.dmg}${i.hits > 1 ? '×' + i.hits : ''}</span>`;
   if (i.t === 'block') return `<span class="intent def">■ ${i.amt}</span>`;
   if (i.t === 'charge') return '<span class="intent big">! Charging</span>';
@@ -2252,7 +2738,7 @@ function vCombat() {
     ${relicStrip(run)}
     <div class="stage" data-a="desel" style="background:radial-gradient(90% 70% at 50% 100%,${D.bg[0]}aa,transparent 75%)">${c.enemies.map(e => foeHTML(run, e)).join('')}</div>
     <div class="me"><span class="a" id="hero">${heroArt(run.cls)}</span><div class="info"><div class="hpb" style="max-width:220px">${c.block ? `<span class="blkb">${c.block}</span>` : ''}<span class="bar" style="height:14px;display:block"><i style="width:${run.hp / run.P.maxHp * 100}%;background:var(--hp)"></i></span><span class="n" style="line-height:14px">${run.hp}/${run.P.maxHp}</span></div>
-      <div class="sts" style="justify-content:flex-start;margin-top:3px">${statusPills(c, true)}${c.combo ? `<span class="st" style="background:#eee">Combo ${c.combo}</span>` : ''}</div>
+      <div class="sts" style="justify-content:flex-start;margin-top:3px">${statusPills(c, true)}${c.folded && c.folded.length ? `<button class="st folded" data-a="pile" data-p="folded">Folded ${c.folded.length}</button>` : ''}${c.sealDbl > 1 ? '<span class="st seal">Seals ×2</span>' : ''}${c.combo ? `<span class="st" style="background:#eee">Combo ${c.combo}</span>` : ''}</div>
       ${c.cranes ? `<div class="cranes" id="cranes">${Array.from({ length: c.cranes }, () => craneMini()).join('')}</div>` : ''}</div>
       <div class="energy" id="energy">${c.energy}<small>/${maxEnergy(run)}</small></div><button class="endt" data-a="endturn" ${c.phase !== 'player' ? 'disabled' : ''}>End turn</button></div>
     <div class="hint" id="hint" data-a="desel">${hintText(run)}</div>
@@ -2354,7 +2840,7 @@ function sheetHTML() {
   } else if (s.k === 'deck' || s.k === 'pile') {
     const src = s.k === 'deck' ? P.run.deck : P.run.combat[s.p];
     const { L, bar } = deckTools(src);
-    inner = `<div class="h2">${s.k === 'deck' ? 'Your deck' : s.p === 'draw' ? 'Draw pile' : 'Discard pile'}</div>${s.p === 'draw' ? '<p class="sm mute" style="margin:0">Shown sorted — the real order stays hidden.</p>' : ''}${bar}<div class="deckgrid">${L.map(ci => cardHTML(ci, { attrs: 'tabindex="-1"' })).join('')}</div><button class="btn red" data-a="close">Close</button>`;
+    inner = `<div class="h2">${s.k === 'deck' ? 'Your deck' : s.p === 'draw' ? 'Draw pile' : s.p === 'folded' ? 'Folded cards' : 'Discard pile'}</div>${s.p === 'draw' ? '<p class="sm mute" style="margin:0">Shown sorted — the real order stays hidden.</p>' : ''}${bar}<div class="deckgrid">${L.map(ci => cardHTML(ci, { attrs: 'tabindex="-1"' })).join('')}</div><button class="btn red" data-a="close">Close</button>`;
   } else if (s.k === 'pick') {
     const base = P.run.deck.filter(ci => s.mode !== 'upgrade' || !ci.up);
     if (s.chosen) {
@@ -2393,6 +2879,7 @@ function render() {
   $app.innerHTML = v + sheetHTML() + tipHTML();
   const hs = document.getElementById('hubscr'); if (hs && ui.keepScroll) hs.scrollTop = st; ui.keepScroll = false;
   const sh2 = document.querySelector('.sheet'); if (sh2 && ui.keepSheet) sh2.scrollTop = sst; ui.keepSheet = false;
+  const hr = document.getElementById('heroes'), ha = hr && hr.querySelector('.hpick.on'); if (ha && ui.heroScroll !== undefined) hr.scrollLeft = ui.heroScroll; else if (ha) hr.scrollLeft = Math.max(0, ha.offsetLeft - 12);
   if (P && P.run && P.run.screen === 'map') { const w = document.getElementById('mapwrap'), a = w && w.querySelector('.node.av'); if (a) w.scrollTop = Math.max(0, parseFloat(a.style.top) - w.clientHeight * 0.6); }
   if (P && P.run && P.run.screen === 'pickcard' && !ui.sheet) { ui.sheet = { k: 'pick', mode: 'remove', from: 'event' }; render(); }
   showToasts();
@@ -2489,6 +2976,16 @@ async function play(evs, pace = 1) {
       case 'fury': if (e.n > 0) float(heroEl(), `Fury +${e.n}`, 'x'); await sleep(80 * pace); break;
       case 'tape': float(heroEl(), 'Washi Tape!', 'b'); await sleep(250); break;
       case 'potion': banner(e.name); await sleep(300); break;
+      case 'brew': float(heroEl(), POTIONS[e.id] ? 'Brewed ' + POTIONS[e.id].name : 'Brewed', 'x'); SFX.good(); await sleep(220); break;
+      case 'spill': float(heroEl(), e.boom ? 'Boom!' : 'Spilled', 'x'); await sleep(200); break;
+      case 'smash': float(heroEl(), 'Smash!', 'x'); await sleep(120); break;
+      case 'seal': { const L = { bind: 'Bind', leech: 'Leech', spirit: 'Spirit', exorcise: 'Exorcise', steal: 'Ward' }; float(el, `${L[e.k]} seal`, 's'); } await sleep(120); break;
+      case 'sealTrig': anim(el, 'shake'); float(el, 'Seal!', 'x'); SFX.hit(); await sleep(220); break;
+      case 'fold': float(heroEl(), `Folded (${e.n})`, 's'); await sleep(150); break;
+      case 'reveal': banner(`Reveal ×${e.n}`); await sleep(500); break;
+      case 'unfoldOne': float(heroEl(), e.name, 'x'); await sleep(180); break;
+      case 'string': float(el, e.k === 'redirect' ? '↪ Redirected' : e.k === 'cut' ? 'Strings cut' : 'Snarled', 'x'); await sleep(200); break;
+      case 'redirectHit': anim(el, 'lunge'); { const t = document.getElementById('e-' + e.to); if (t) anim(t, 'shake'); } await sleep(300); break;
       case 'ebuff': float(el, 'Might +' + e.n, 'x'); await sleep(250 * pace); break;
       case 'crane': if (e.n > 0) float(heroEl(), `+${e.n} Crane`, 'x'); await sleep(110 * pace); break;
       case 'craneStrike': case 'spirit': anim(el, 'hop'); await sleep(90 * pace); break;
@@ -2569,7 +3066,7 @@ document.addEventListener('click', async ev => {
   // hub
   if (a === 'tab') { ui.tab = t.dataset.t; ui.forgeMsg = null; ui.item = null; return render(); }
   if (a === 'codex') { ui.codex = t.dataset.k; return render(); }
-  if (a === 'pickhero') { P.active = t.dataset.c; ui.forgeMsg = null; ui.tree = 0; save(); ui.keepScroll = true; return render(); }
+  if (a === 'pickhero') { const hr = document.getElementById('heroes'); ui.heroScroll = hr ? hr.scrollLeft : undefined; P.active = t.dataset.c; ui.forgeMsg = null; ui.tree = 0; save(); ui.keepScroll = true; return render(); }
   if (a === 'rift') { ui.riftTier = Math.max(1, Math.min((P.riftBest || 0) + 1, ui.riftTier + +t.dataset.v)); ui.keepScroll = true; return render(); }
   if (a === 'enter') { const di = +t.dataset.d; startRun(P, di, DUNGEONS[di].rift ? ui.riftTier : 0); ui.pot = null; save(); return render(); }
   if (a === 'daily') { startDaily(P); ui.pot = null; save(); banner(DAILY_MODS.find(m => m.id === P.run.daily).name); return render(); }
