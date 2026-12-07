@@ -1962,6 +1962,7 @@ function simCombatLoop(p) {
 (() => {
 const $app = document.getElementById('app'), $fx = document.getElementById('fx');
 const KEY = 'foldbound.v1';
+const VERSION = '2026-12-06 · build 7';
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }, del() { try { localStorage.removeItem(KEY); } catch (e) {} } };
 let P = store.get();
 if (!P || P.v !== 1) P = null; else { try { migrate(P); } catch (e) { console.error(e); } }
@@ -2325,7 +2326,7 @@ function sheetHTML() {
       <button class="btn" data-a="savesheet">Move save · export or import</button>
       ${P && P.run ? `<button class="btn" data-a="relics">Relics & potions</button><button class="btn" data-a="abandon" style="${ui.confirm === 'abandon' ? 'background:var(--red);color:#fff' : ''}">${ui.confirm === 'abandon' ? 'Tap again: abandon run (keep loot)' : 'Abandon run'}</button>` : ''}
       ${P && !P.run ? `<button class="btn" data-a="wipe" style="${ui.confirm === 'wipe' ? 'background:var(--red);color:#fff' : ''}">${ui.confirm === 'wipe' ? 'Tap again: erase ALL progress' : 'Erase save'}</button>` : ''}
-      <button class="btn red" data-a="close">Close</button>`;
+      <button class="btn red" data-a="close">Close</button><p class="sm mute" style="text-align:center;margin-top:12px">Version ${VERSION}</p>`;
   } else if (s.k === 'howto') {
     inner = `<div class="h2">How to play</div><div class="sm" style="line-height:1.5">
       <p><b>Battles (deck-building).</b> Each turn you get 3 energy and draw 5 cards. Tap a card, then tap an enemy (or tap the card again). Block soaks damage until your next turn. Enemies show their next move above their heads — ▲ physical, ◆ ink — with the exact damage.</p>
@@ -2638,6 +2639,13 @@ render();
 })();
 
 </script>
-<script>if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const hadController = !!navigator.serviceWorker.controller; let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
+}
+</script>
 </body>
 </html>
